@@ -12,7 +12,7 @@ from .GroupF import GroupF
 from .GroupG import GroupG
 from .GroupH import GroupH
 from .GroupI import GroupI
-from .All import All
+from .scaffold import ScaffoldAnalyzer 
 
 
 # Import main calculator
@@ -30,5 +30,6 @@ __all__ = [
     'GroupG',
     'GroupH',
     'GroupI',
-    'All'
+    'ScaffoldAnalyzer',
+
 ]
