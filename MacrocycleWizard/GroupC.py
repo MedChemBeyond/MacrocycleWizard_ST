@@ -1,6 +1,7 @@
 # Group C: Other MolD for the overall macrocycle 
 
 from tqdm import tqdm
+import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import rdmolops, Descriptors, rdMolDescriptors
 from PyBioMed.PyMolecule import molproperty
@@ -153,9 +154,33 @@ class GroupC(MacrocycleCalculator):
             #print(num_hydrogens)
         return C15_Degree_of_Unsaturation
     
-    def get_C16_Hydrophilic_index (self):
+    def get_C16_Hydrophilic_index(self):
         C16_Hydrophilic_index = []
         for mol in tqdm(self.mols):
             hy = molproperty.CalculateHydrophilicityFactor(mol)
             C16_Hydrophilic_index.append(hy)
         return C16_Hydrophilic_index
+    
+    def calculate_all_group_c(self):
+        """Calculate all Group C descriptors and return as a DataFrame"""
+        print("Calculating Group C descriptors...")
+        results = pd.DataFrame({
+            "C01_heavy_atom_count": self.get_C01_heavy_atom_count(),
+            "C02_C_count": self.get_C02_Num_Carbon_Atoms(),
+            "C03_N_count": self.get_C03_Num_Nitrogen_Atoms(),
+            "C04_O_count": self.get_C04_Num_Oxygen_Atoms(),
+            "C05_S_count": self.get_C05_Num_Sulfur_Atoms(),
+            "C06_P_count": self.get_C06_Num_Phosphorus_Atoms(),
+            "C07_ring_count": self.get_C07_num_of_rings(),
+            "C08_aromatic_ring_count": self.get_C08_num_of_aromatic_rings(),
+            "C09_charged_atom_count": self.get_C09_Num_Charged_Atoms(),
+            "C10_net_charge": self.get_C10_Net_Charge(),
+            "C11_fraction_sp3_carbons": self.get_C11_fraction_sp3_carbons(),
+            "C12_Ratio_Total_N_to_Os": self.get_C12_Ratio_Total_N_to_O(),
+            "C13_Chiral_Centers_Normalised": self.get_C13_Chiral_Centers_Normalised(),
+            "C14_Heteroatoms_Normalised": self.get_C14_Heteroatoms_Normalised(),
+            "C15_Degree_of_Unsaturation": self.get_C15_Degree_of_Unsaturation(),
+            "C16_Hydrophilic_index": self.get_C16_Hydrophilic_index()
+        })
+        print("Group C calculations complete!")
+        return results

@@ -3,7 +3,7 @@ from tqdm import tqdm
 from rdkit import Chem
 from .base import MacrocycleCalculator
 from rdkit.Chem.Lipinski import HeavyAtomCount
-
+import pandas as pd
 """
 I know some of them have already caclulated before, in group C
 but here we followed Whitty's MolD, the users can decide which MolDs to keep 
@@ -498,4 +498,39 @@ class GroupE(MacrocycleCalculator):
             E28_rComplxHet.append(ring_complexity)
         return E28_rComplxHet
     
-        
+    def calculate_all_group_e(self):
+        """Calculate all Group E descriptors and return as a DataFrame"""
+        print("Calculating Group E descriptors...")
+        results = pd.DataFrame({
+            "E01_Ring_Oxygens_Normalised": self.get_E01_Ring_Oxygens_Normalised(),
+            "E02_Total_Oxygens_Normalised": self.get_E02_Total_Oxygens_Normalised(),
+            "E03_Ring_Nitrogens_Normalised": self.get_E03_Ring_Nitrogens_Normalised(),
+            "E04_Total_Nitrogens_Normalised": self.get_E04_Total_Nitrogens_Normalised(),
+            "E05_Ring_Sulfurs_Normalised": self.get_E05_Ring_Sulfurs_Normalised(),
+            "E06_Total_Sulfurs_Normalised": self.get_E06_Total_Sulfurs_Normalised(),
+            "E07_Ring_Phosphorus_Normalised": self.get_E07_Ring_Phosphorus_Normalised(),    
+            "E08_Total_Phosphorus_Normalised": self.get_E08_Total_Phosphorus_Normalised(),
+            "E09_Ring_Selenium_Normalised": self.get_E09_Ring_Selenium_Normalised(),
+            "E10_Total_Selenium_Normalised": self.get_E10_Total_Selenium_Normalised(),
+            "E11_Ring_Nitrogens_over_Oxygens": self.get_E11_Ring_Nitrogens_over_Oxygens(),
+            "E12_SubO_over_SubHA": self.get_E12_SubO_over_SubHA(),
+            "E13_PeriphO_over_PeriphHA": self.get_E13_PeriphO_over_PeriphHA(),
+            "E14_SubF_over_SubHA": self.get_E14_SubF_over_SubHA(),
+            "E15_PeriphF_over_PeriphHA": self.get_E15_PeriphF_over_PeriphHA(),
+            "E16_SubCl_over_SubHA": self.get_E16_SubCl_over_SubHA(),
+            "E17_PeriphCl_over_PeriphHA": self.get_E17_PeriphCl_over_PeriphHA(),
+            "E18_SubBr_over_SubHA": self.get_E18_SubBr_over_SubHA(),
+            "E19_PeriphBr_over_PeriphHA": self.get_E19_PeriphBr_over_PeriphHA(),
+            "E20_SubN_over_SubHA": self.get_E20_SubN_over_SubHA(),
+            "E21_PeriphN_over_PeriphHA": self.get_E21_PeriphN_over_PeriphHA(),
+            "E22_SubP_over_SubHA": self.get_E22_SubP_over_SubHA(),
+            "E23_PeriphP_over_PeriphHA": self.get_E23_PeriphP_over_PeriphHA(),
+            "E24_SubSe_over_SubHA": self.get_E24_SubSe_over_SubHA(),
+            "E25_PeriphSe_over_PeriphHA": self.get_E25_PeriphSe_over_PeriphHA(),
+            "E26_SubHetero_over_SubHA": self.get_E26_SubHetero_over_SubHA(),
+            "E27_PeriphHetero_over_PeriphHA": self.get_E27_PeriphHetero_over_PeriphHA(),
+            "E28_rComplxHet": self.get_E28_rComplxHet()
+
+        })
+        print("Group E calculations complete!")
+        return results

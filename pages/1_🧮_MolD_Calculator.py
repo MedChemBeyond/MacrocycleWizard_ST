@@ -11,6 +11,13 @@ warnings.filterwarnings('ignore')
 # Import the GroupA class from the MacrocycleWizard package
 from MacrocycleWizard.GroupA import GroupA
 from MacrocycleWizard.GroupB import GroupB
+from MacrocycleWizard.GroupC import GroupC
+from MacrocycleWizard.GroupD import GroupD
+from MacrocycleWizard.GroupE import GroupE      
+from MacrocycleWizard.GroupF import GroupF
+from MacrocycleWizard.GroupG import GroupG
+from MacrocycleWizard.GroupH import GroupH
+from MacrocycleWizard.GroupI import GroupI
 
 
 if 'page_config_set' not in st.session_state:
@@ -107,10 +114,243 @@ def calculate_group_b(df):
     except Exception as e:
         st.error(f"Error in calculation: {str(e)}")
         return None
+
+
+def calculate_group_c(df):
+    if 'SMILES' not in df.columns:
+        st.error("The CSV file must contain a 'SMILES' column.")
+        return None
     
+    try:
+        # Create progress bar
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        
+        # Initialize the GroupC class with the SMILES list
+        status_text.text("Initializing calculations...")
+        smiles_list = df['SMILES'].tolist()
+        
+        # Create GroupC object and calculate all descriptors
+        group_c_calculator = GroupC(smiles_list)
+        
+        # Update progress
+        progress_bar.progress(0.1)
+        status_text.text("Calculating Group C descriptors...")
+        
+        # Calculate all Group C descriptors
+        result_df = group_c_calculator.calculate_all_group_c()
+        
+        progress_bar.progress(1.0)
+        status_text.text("Calculations complete!")
+        time.sleep(0.5)
+        status_text.empty()
+        progress_bar.empty()
+        
+        return result_df
+    
+    except Exception as e:
+        st.error(f"Error in calculation: {str(e)}")
+        return None
+    
+def calculate_group_d(df):
+    if 'SMILES' not in df.columns:
+        st.error("The CSV file must contain a 'SMILES' column.")
+        return None
+    try:
+        # Create progress bar
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        status_text.text("Initializing calculations...")
+        smiles_list = df['SMILES'].tolist()
+        group_d_calculator = GroupD(smiles_list)
+        progress_bar.progress(0.1)
+        status_text.text("Calculating Group D descriptors...")
+        result_df = group_d_calculator.calculate_all_group_d()
+        
+        progress_bar.progress(1.0)
+        status_text.text("Calculations complete!")
+        time.sleep(0.5)
+        status_text.empty()
+        progress_bar.empty()
+        
+        return result_df
+    
+    except Exception as e:
+        st.error(f"Error in calculation: {str(e)}")
+        return None
+    
+def calculate_group_e(df):
+    if 'SMILES' not in df.columns:
+        st.error("The CSV file must contain a 'SMILES' column.")
+        return None
+    try:
+        # Create progress bar
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        status_text.text("Initializing calculations...")
+        smiles_list = df['SMILES'].tolist()
+        group_e_calculator = GroupE(smiles_list)
+        progress_bar.progress(0.1)
+        status_text.text("Calculating Group E descriptors...")
+        result_df = group_e_calculator.calculate_all_group_e()
+        progress_bar.progress(1.0)
+        status_text.text("Calculations complete!")
+        time.sleep(0.5)
+        status_text.empty()
+        progress_bar.empty()
+        return result_df
+    except Exception as e:
+        st.error(f"Error in calculation: {str(e)}")
+        return None
+    
+def calculate_group_f(df):
+    if 'SMILES' not in df.columns:
+        st.error("The CSV file must contain a 'SMILES' column.")
+        return None
+    try:
+        # Create progress bar
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        status_text.text("Initializing calculations...")
+        smiles_list = df['SMILES'].tolist()
+        group_f_calculator = GroupF(smiles_list)
+        progress_bar.progress(0.1)
+        status_text.text("Calculating Group F descriptors...")
+        result_df = group_f_calculator.calculate_all_group_f()
+        progress_bar.progress(1.0)
+        status_text.text("Calculations complete!")
+        time.sleep(0.5)
+        status_text.empty()
+        progress_bar.empty()
+        return result_df
+    except Exception as e:
+        st.error(f"Error in calculation: {str(e)}")
+        return None
+def calculate_group_g(df):
+    if 'SMILES' not in df.columns:
+        st.error("The CSV file must contain a 'SMILES' column.")
+        return None
+    try:
+        # Create progress bar
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        status_text.text("Initializing calculations...")
+        smiles_list = df['SMILES'].tolist()
+        group_g_calculator = GroupG(smiles_list)
+        progress_bar.progress(0.1)
+        status_text.text("Calculating Group G descriptors...")
+        result_df = group_g_calculator.calculate_all_group_g()
+        progress_bar.progress(1.0)
+        status_text.text("Calculations complete!")
+        time.sleep(0.5)
+        status_text.empty()
+        progress_bar.empty()
+        return result_df
+    except Exception as e:
+        st.error(f"Error in calculation: {str(e)}")
+        return None
+def calculate_group_h(df):
+    if 'SMILES' not in df.columns:
+        st.error("The CSV file must contain a 'SMILES' column.")
+        return None
+    try:
+        # Create progress bar
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        status_text.text("Initializing calculations...")
+        smiles_list = df['SMILES'].tolist()
+        group_h_calculator = GroupH(smiles_list)
+        progress_bar.progress(0.1)
+        status_text.text("Calculating Group H descriptors...")
+        result_df = group_h_calculator.calculate_all_group_h()
+        progress_bar.progress(1.0)
+        status_text.text("Calculations complete!")
+        time.sleep(0.5)
+        status_text.empty()
+        progress_bar.empty()
+        return result_df
+    except Exception as e:
+        st.error(f"Error in calculation: {str(e)}")
+        return None
+def calculate_group_i(df):
+    if 'SMILES' not in df.columns:
+        st.error("The CSV file must contain a 'SMILES' column.")
+        return None
+    try:
+        # Create progress bar
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        status_text.text("Initializing calculations...")
+        smiles_list = df['SMILES'].tolist()
+        group_i_calculator = GroupI(smiles_list)
+        progress_bar.progress(0.1)
+        status_text.text("Calculating Group I descriptors...")
+        result_df = group_i_calculator.calculate_all_group_i()
+        progress_bar.progress(1.0)
+        status_text.text("Calculations complete!")
+        time.sleep(0.5)
+        status_text.empty()
+        progress_bar.empty()
+        return result_df
+    except Exception as e:
+        st.error(f"Error in calculation: {str(e)}")
+        return None
+
+def calculate_all(df):
+    if 'SMILES' not in df.columns:
+        st.error("The CSV file must contain a 'SMILES' column.")
+        return None
+    try:
+        # Create progress bar
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        status_text.text("Initializing calculations...")
+        smiles_list = df['SMILES'].tolist()
+        
+        # Initialize all groups
+        group_a_calculator = GroupA(smiles_list)
+        group_b_calculator = GroupB(smiles_list)
+        group_c_calculator = GroupC(smiles_list)
+        group_d_calculator = GroupD(smiles_list)
+        group_e_calculator = GroupE(smiles_list)
+        group_f_calculator = GroupF(smiles_list)
+        group_g_calculator = GroupG(smiles_list)
+        group_h_calculator = GroupH(smiles_list)
+        
+        # Update progress
+        progress_bar.progress(0.1)
+        status_text.text("Calculating all descriptors...")
+        
+        # Calculate all descriptors
+        result_df_a = group_a_calculator.calculate_all_group_a()
+        result_df_b = group_b_calculator.calculate_all_group_b()
+        result_df_c = group_c_calculator.calculate_all_group_c()
+        result_df_d = group_d_calculator.calculate_all_group_d()
+        result_df_e = group_e_calculator.calculate_all_group_e()
+        result_df_f = group_f_calculator.calculate_all_group_f()
+        result_df_g = group_g_calculator.calculate_all_group_g()
+        result_df_h = group_h_calculator.calculate_all_group_h()
+        
+        # Combine all results into one DataFrame
+        combined_results = pd.concat([result_df_a, result_df_b, result_df_c, result_df_d, 
+                                      result_df_e, result_df_f, result_df_g, result_df_h], axis=1)
+        
+        progress_bar.progress(1.0)
+        status_text.text("Calculations complete!")
+        
+        time.sleep(0.5)
+        status_text.empty()
+        progress_bar.empty()
+        
+        return combined_results
+    
+    except Exception as e:
+        st.error(f"Error in calculation: {str(e)}")
+        return None
+       
 # Add file uploader to the main page
 st.header("Data Upload")
-uploaded_file = st.file_uploader("Upload CSV file with SMILES column", type=["csv"])
+uploaded_file = st.file_uploader("Upload CSV file with 'SMILES' column", type=["csv"])
 
 # Display upload results below the uploader
 if uploaded_file is not None:
@@ -131,9 +371,9 @@ if uploaded_file is not None:
         st.error(f"Error reading the file: {e}")
 
 # Main content area with tabs
-Group_A, Group_B, Group_C, Group_D, Group_E, Group_F, Group_G, Group_H, Group_I = st.tabs([
-    'Group_A', 'Group_B', 'Group_C', 'Group_D', 'Group_E',
-    'Group_F', 'Group_G', 'Group_H', 'Group_I'
+Group_A, Group_B, Group_C, Group_D, Group_E, Group_F, Group_G, Group_H, Group_I,All = st.tabs([
+    'Group A', 'Group B', 'Group C', 'Group D', 'Group E',
+    'Group F', 'Group G', 'Group H', 'Group I','I want All'
 ])
 
 # Group A tab content
@@ -185,8 +425,6 @@ with Group_A:
     else:
         st.warning("Please upload a CSV file with SMILES data first.")
 
-
-
 with Group_B:
     st.header("Descriptors Related to the Macrocycle Ring Core")
     st.write("These descriptors focus on the macrocycle's ring structure and features.")
@@ -235,32 +473,337 @@ with Group_B:
     else:
         st.warning("Please upload a CSV file with SMILES data first.")
         
-
-
 with Group_C:
     st.header("Other MolD about the overall macrocycle compound")
-    st.write("Upload data and implement Group C calculations here.")
+    st.write("These descriptors provide information about the overall macrocycle structure.")
+    
+    # Check if data is loaded
+    if 'data' in st.session_state:
+        data = st.session_state['data']
+        
+        # Add calculate button
+        if st.button("Calculate Group C MolDs"):
+            with st.spinner("Calculating Group C descriptors..."):
+                group_c_results = calculate_group_c(data)
+                
+                if group_c_results is not None:
+                    # Store results in session state
+                    st.session_state['group_c_results'] = group_c_results
+                    
+                    # Display results
+                    st.subheader("Group C Results")
+                    st.write('👏 Calculated Group C descriptors completed. Click here to download 🍾')
+                    
+                    # Combine with original data
+                    if 'combined_results_c' not in st.session_state:
+                        st.session_state['combined_results_c'] = pd.concat([data, group_c_results], axis=1)
+                    else:
+                        st.session_state['combined_results_c'] = pd.concat([
+                            st.session_state['combined_results_c'].drop(
+                                columns=[col for col in st.session_state['combined_results_c'].columns 
+                                         if col in group_c_results.columns], 
+                                errors='ignore'
+                            ),
+                            group_c_results
+                        ], axis=1)
+                        st.session_state['data'] = st.session_state['combined_results_c']
+                    
+                    # Allow download of results
+                    st.download_button(
+                        label="Download Results",
+                        data=st.session_state['combined_results_c'].to_csv(index=False),
+                        file_name=f"mold_results_{uploaded_file.name}",
+                        mime="text/csv"
+                    )
+
+                    # Display the results dataframe
+                    st.session_state['combined_results_c']
+    else:
+        st.warning("Please upload a CSV file with SMILES data first.")
 
 with Group_D:
     st.header("Regarding the Macrocycle Substituents")
-    st.write("Upload data and implement Group D calculations here.")
+    st.write("These descriptors focus on the substituents attached to the macrocycle.")
+    
+    # Check if data is loaded
+    if 'data' in st.session_state:
+        data = st.session_state['data']
+        
+        # Add calculate button
+        if st.button("Calculate Group D MolDs"):
+            with st.spinner("Calculating Group D descriptors..."):
+                group_d_results = calculate_group_d(data)
+                
+                if group_d_results is not None:
+                    # Store results in session state
+                    st.session_state['group_d_results'] = group_d_results
+                    
+                    # Display results
+                    st.subheader("Group D Results")
+                    st.write('👏 Calculated Group D descriptors completed. Click here to download 🍾')
+                    
+                    # Combine with original data
+                    if 'combined_results_d' not in st.session_state:
+                        st.session_state['combined_results_d'] = pd.concat([data, group_d_results], axis=1)
+                    else:
+                        st.session_state['combined_results_d'] = pd.concat([
+                            st.session_state['combined_results_d'].drop(
+                                columns=[col for col in st.session_state['combined_results_d'].columns 
+                                         if col in group_d_results.columns], 
+                                errors='ignore'
+                            ),
+                            group_d_results
+                        ], axis=1)
+                        st.session_state['data'] = st.session_state['combined_results_d']
+                    
+                    # Allow download of results
+                    st.download_button(
+                        label="Download Results",
+                        data=st.session_state['combined_results_d'].to_csv(index=False),
+                        file_name=f"mold_results_{uploaded_file.name}",
+                        mime="text/csv"
+                    )
+
+                    # Display the results dataframe
+                    st.session_state['combined_results_d']
+    else:
+        st.warning("Please upload a CSV file with SMILES data first.")
+
 
 with Group_E:
     st.header("Heteroatmos related MolD")
-    st.write("Upload data and implement Group E calculations here.")
+    st.write("These descriptors focus on the heteroatoms present in the macrocycle.")
+    if 'data' in st.session_state:
+        data = st.session_state['data']
+        # Add calculate button
+        if st.button("Calculate Group E MolDs"):
+            with st.spinner("Calculating Group E descriptors..."):
+                group_e_results = calculate_group_e(data)
+                
+                if group_e_results is not None:
+                    # Store results in session state
+                    st.session_state['group_e_results'] = group_e_results
+                    
+                    # Display results
+                    st.subheader("Group E Results")
+                    st.write('👏 Calculated Group E descriptors completed. Click here to download 🍾')
+                    
+                    # Combine with original data
+                    if 'combined_results_e' not in st.session_state:
+                        st.session_state['combined_results_e'] = pd.concat([data, group_e_results], axis=1)
+                    else:
+                        st.session_state['combined_results_e'] = pd.concat([
+                            st.session_state['combined_results_e'].drop(
+                                columns=[col for col in st.session_state['combined_results_e'].columns 
+                                         if col in group_e_results.columns], 
+                                errors='ignore'
+                            ),
+                            group_e_results
+                        ], axis=1)
+                        st.session_state['data'] = st.session_state['combined_results_e']
+                    
+                    # Allow download of results
+                    st.download_button(
+                        label="Download Results",
+                        data=st.session_state['combined_results_e'].to_csv(index=False),
+                        file_name=f"mold_results_{uploaded_file.name}",
+                        mime="text/csv"
+                    )
+
+                    # Display the results dataframe
+                    st.session_state['combined_results_e']
+    else:   
+        st.warning("Please upload a CSV file with SMILES data first.")
+
 
 with Group_F:
     st.header("Functional Group related information")
-    st.write("Upload data and implement Group F calculations here.")
+    st.write("These descriptors focus on the functional groups present in the macrocycle.")
+    if 'data' in st.session_state:
+        data = st.session_state['data']
+        # Add calculate button
+        if st.button("Calculate Group F MolDs"):
+            with st.spinner("Calculating Group F descriptors..."):
+                group_f_results = calculate_group_f(data)
+                
+                if group_f_results is not None:
+                    # Store results in session state
+                    st.session_state['group_f_results'] = group_f_results
+                    
+                    # Display results
+                    st.subheader("Group F Results")
+                    st.write('👏 Calculated Group F descriptors completed. Click here to download 🍾')
+                    
+                    # Combine with original data
+                    if 'combined_results_f' not in st.session_state:
+                        st.session_state['combined_results_f'] = pd.concat([data, group_f_results], axis=1)
+                    else:
+                        st.session_state['combined_results_f'] = pd.concat([
+                            st.session_state['combined_results_f'].drop(
+                                columns=[col for col in st.session_state['combined_results_f'].columns 
+                                         if col in group_f_results.columns], 
+                                errors='ignore'
+                            ),
+                            group_f_results
+                        ], axis=1)
+                        st.session_state['data'] = st.session_state['combined_results_f']
+                    
+                    # Allow download of results
+                    st.download_button(
+                        label="Download Results",
+                        data=st.session_state['combined_results_f'].to_csv(index=False),
+                        file_name=f"mold_results_{uploaded_file.name}",
+                        mime="text/csv"
+                    )
+
+                    # Display the results dataframe
+                    st.session_state['combined_results_f']
+    else:   
+        st.warning("Please upload a CSV file with SMILES data first.")
 
 with Group_G:
     st.header("The RING interactions with the MC RINGs related molecular descriptors")
-    st.write("Upload data and implement Group G calculations here.")
+    st.write("These descriptors focus on the interactions between the macrocycle and its rings.")
+    if 'data' in st.session_state:
+        data = st.session_state['data']
+        # Add calculate button
+        if st.button("Calculate Group G MolDs"):
+            with st.spinner("Calculating Group G descriptors..."):
+                group_g_results = calculate_group_g(data)
+                
+                if group_g_results is not None:
+                    # Store results in session state
+                    st.session_state['group_g_results'] = group_g_results
+                    
+                    # Display results
+                    st.subheader("Group G Results")
+                    st.write('👏 Calculated Group G descriptors completed. Click here to download 🍾')
+                    
+                    # Combine with original data
+                    if 'combined_results_g' not in st.session_state:
+                        st.session_state['combined_results_g'] = pd.concat([data, group_g_results], axis=1)
+                    else:
+                        st.session_state['combined_results_g'] = pd.concat([
+                            st.session_state['combined_results_g'].drop(
+                                columns=[col for col in st.session_state['combined_results_g'].columns 
+                                         if col in group_g_results.columns], 
+                                errors='ignore'
+                            ),
+                            group_g_results
+                        ], axis=1)
+                        st.session_state['data'] = st.session_state['combined_results_g']
+                    
+                    # Allow download of results
+                    st.download_button(
+                        label="Download Results",
+                        data=st.session_state['combined_results_g'].to_csv(index=False),
+                        file_name=f"mold_results_{uploaded_file.name}",
+                        mime="text/csv"
+                    )
+
+                    # Display the results dataframe
+                    st.session_state['combined_results_g']
+    else:   
+        st.warning("Please upload a CSV file with SMILES data first.")
 
 with Group_H:
     st.header("Topological and connectivity descriptors")
-    st.write("Upload data and implement Group H calculations here.")
+    st.write("These descriptors focus on the topological and connectivity features of the macrocycle.")
+    if 'data' in st.session_state:
+        data = st.session_state['data']
+        # Add calculate button
+        if st.button("Calculate Group H MolDs"):
+            with st.spinner("Calculating Group H descriptors..."):
+                group_h_results = calculate_group_h(data)
+                
+                if group_h_results is not None:
+                    # Store results in session state
+                    st.session_state['group_h_results'] = group_h_results
+                    
+                    # Display results
+                    st.subheader("Group H Results")
+                    st.write('👏 Calculated Group H descriptors completed. Click here to download 🍾')
+                    
+                    # Combine with original data
+                    if 'combined_results_h' not in st.session_state:
+                        st.session_state['combined_results_h'] = pd.concat([data, group_h_results], axis=1)
+                    else:
+                        st.session_state['combined_results_h'] = pd.concat([
+                            st.session_state['combined_results_h'].drop(
+                                columns=[col for col in st.session_state['combined_results_h'].columns 
+                                         if col in group_h_results.columns], 
+                                errors='ignore'
+                            ),
+                            group_h_results
+                        ], axis=1)
+                        st.session_state['data'] = st.session_state['combined_results_h']
+                    
+                    # Allow download of results
+                    st.download_button(
+                        label="Download Results",
+                        data=st.session_state['combined_results_h'].to_csv(index=False),
+                        file_name=f"mold_results_{uploaded_file.name}",
+                        mime="text/csv"
+                    )
+
+                    # Display the results dataframe
+                    st.session_state['combined_results_h']
+    else:   
+        st.warning("Please upload a CSV file with SMILES data first.")
 
 with Group_I:
     st.header("pKa related MolD")
     st.write("Upload data and implement Group I calculations here.")
+    if 'data' in st.session_state:
+        data = st.session_state['data']
+        st.write("Data is available for calculations.")
+    else:
+        st.warning("Please upload data to proceed.")
+
+with All:
+    st.header("Calculate All MolDs")
+    st.write("This section allows you to calculate all molecular descriptors at once.")
+    
+    # Check if data is loaded
+    if 'data' in st.session_state:
+        data = st.session_state['data']
+        
+        # Add calculate button
+        if st.button("Calculate All MolDs"):
+            with st.spinner("Calculating all descriptors..."):
+                all_results = calculate_all(data)
+                
+                if all_results is not None:
+                    # Store results in session state
+                    st.session_state['all_results'] = all_results
+                    
+                    # Display results
+                    st.subheader("All Results")
+                    st.write('👏 Calculated all descriptors completed. Click here to download 🍾')
+                    
+                    # Combine with original data
+                    if 'combined_results_all' not in st.session_state:
+                        st.session_state['combined_results_all'] = pd.concat([data, all_results], axis=1)
+                    else:
+                        st.session_state['combined_results_all'] = pd.concat([
+                            st.session_state['combined_results_all'].drop(
+                                columns=[col for col in st.session_state['combined_results_all'].columns 
+                                         if col in all_results.columns], 
+                                errors='ignore'
+                            ),
+                            all_results
+                        ], axis=1)
+                        st.session_state['data'] = st.session_state['combined_results_all']
+                    
+                    # Allow download of results
+                    st.download_button(
+                        label="Download Results",
+                        data=st.session_state['combined_results_all'].to_csv(index=False),
+                        file_name=f"mold_results_{uploaded_file.name}",
+                        mime="text/csv"
+                    )
+
+                    # Display the results dataframe
+                    st.session_state['combined_results_all']
+    else:   
+        st.warning("Please upload a CSV file with SMILES data first.")

@@ -2,8 +2,9 @@
 
 from tqdm import tqdm
 from PyBioMed.PyMolecule import topology, connectivity
-
+import pandas as pd
 from .base import MacrocycleCalculator
+import numpy as np
 
 class GroupH(MacrocycleCalculator):
     """ 
@@ -314,3 +315,35 @@ class GroupH(MacrocycleCalculator):
                 H23_Chi6p_Ring.append(None)
         return H23_Chi6p_Ring
 
+    def calculate_all_group_h(self):
+        """Calculate all Group H descriptors and return as a DataFrame"""
+        print("Calculating Group H descriptors...")
+        results = pd.DataFrame({
+            "H01_Balaban_J_Index": self.get_H01_Balaban_J_Index(),
+            "H02_BertzCT": self.get_H02_BertzCT(),
+            "H03_Petitjean_Index": self.get_H03_Petitjean_Index(),
+            "H04_Gutman_Index": self.get_H04_Gutman_Index(),
+            "H05_Radius": self.get_H05_Radius_and_Diameter()[0],
+            "H05_Diameter": self.get_H05_Radius_and_Diameter()[1],
+            "H06_Graph_Distance_Index": self.get_H06_Graph_Distance_Index(),
+            "H07_Xu_Index": self.get_H07_Xu_Index(),
+            "H08_Harary_Number": self.get_H08_Harary_Number(),
+            "H09_Chi0": self.get_H09_Chi0(),
+            "H10_Chi4pc": self.get_H10_Chi4pc(),
+            "H11_Chiv3c": self.get_H11_Chiv3c(),
+            "H12_DeltaChi0": self.get_H12_DeltaChi0(),
+            "H13_Chi6p": self.get_H13_Chi6p(),
+            "H14_Balaban_J_Index_Ring": self.get_H14_Balaban_J_Index_Ring(),
+            "H15_BertzCT_Ring": self.get_H15_BertzCT_Ring(),
+            "H16_Gutman_Index_Ring": self.get_H16_Gutman_Index_Ring(),
+            "H17_Radius_Ring": self.get_H17_Radius_and_Diameter_Ring()[0],
+            "H17_Diameter_Ring": self.get_H17_Radius_and_Diameter_Ring()[1],
+            "H18_Graph_Distance_Index_Ring": self.get_H18_Graph_Distance_Index_Ring(),
+            "H19_Xu_Index_Ring": self.get_H19_Xu_Index_Ring(),
+            "H20_Harary_Number_Ring": self.get_H20_Harary_Number_Ring(),
+            "H21_Chi0_Ring": self.get_H21_Chi0_Ring(),
+            "H22_DeltaChi0_Ring": self.get_H22_DeltaChi0_Ring(),
+            "H23_Chi6p_Ring": self.get_H23_Chi6p_Ring()
+        })
+
+        return results

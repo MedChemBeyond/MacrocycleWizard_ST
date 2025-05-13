@@ -2,7 +2,7 @@
 from tqdm import tqdm
 from rdkit import Chem
 from rdkit.Chem import rdMolDescriptors
-
+import pandas as pd
 from .base import _get_macrocycle_ring_mol_2, _get_chemically_relevant_rings, _identify_bridge_rings, _count_bridge_atoms_in_macrocycle
 from .base import _get_macrocycle_spiro_atom_count, _get_macrocycle_fused_bond_count, _get_macrocycle_bridge_rings_count, _get_macrocycle_bridge_atoms_count
 from .base import MacrocycleCalculator
@@ -222,4 +222,18 @@ class GroupG(MacrocycleCalculator):
             G06_Restricted_Fraction.append(restricted_fraction)
 
         return G06_Restricted_Fraction
+    
+    def calculate_all_group_g(self):
+        """Calculate all Group G descriptors and return as a DataFrame"""
+        print("Calculating Group G descriptors...")
+        results = pd.DataFrame({
+            "G01_Spiro_atom_Normalised": self.get_G01_Spiro_atom_Normalised(),
+            "G02_Fused_bond_Normalised": self.get_G02_Fused_bond_Normalised(),
+            "G03_Bridgehead_atoms_Normalised": self.get_G03_Bridgehead_atoms_Normalised(),
+            "G04_Bridge_Rings_Normalised": self.get_G04_Bridge_Rings_Normalised(),
+            "G05_Bridge_Atoms_Normalised": self.get_G05_Bridge_Atoms_Normalised(),
+            "G06_Restricted_Fraction": self.get_G06_Restricted_Fraction()
+        })
+        print("Group G calculations complete!")
+        return results
        

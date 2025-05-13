@@ -4,6 +4,7 @@ from rdkit import Chem
 from rdkit.Chem.Lipinski import HeavyAtomCount
 from rdkit.Chem import Descriptors
 from .base import _get_macrocycle_ring_mol_2
+import pandas as pd
 
 from .base import MacrocycleCalculator
 class GroupD(MacrocycleCalculator):
@@ -404,3 +405,30 @@ class GroupD(MacrocycleCalculator):
                 D20_Gap_Size_CV.append(0)
         return D20_Gap_Size_CV
     
+    def calculate_all_group_d(self):
+        """Calculate all Group D descriptors and return as a DataFrame"""
+        print("Calculating Group D descriptors...")
+        results = pd.DataFrame({
+            "D01_Num_Large_Substituents": self.get_D01_Num_Large_Substituents(),
+            "D02_Num_Small_Substituents": self.get_D02_Num_Small_Substituents(),
+            "D03_Normalised_Sub_HA": self.get_D03_Normalised_Sub_HA(),
+            "D04_Normalised_Num_Sub_MRS": self.get_D04_Normalised_Num_Sub_MRS(),
+            "D05_Normalised_Num_Periph_MRS": self.get_D05_Normalised_Num_Periph_MRS(),
+            "D06_Ratio_Sub_N_to_O": self.get_D06_Ratio_Sub_N_to_O(),    
+            "D07_Ratio_Periph_N_to_O": self.get_D07_Ratio_Periph_N_to_O(),
+            "D08_Substituent_Fsp3": self.get_D08_Substituent_Fsp3(),
+            "D09_Max_Substituent_Size": self.get_D09_Max_Substituent_Size(),
+            "D10_Min_Substituent_Size": self.get_D10_Min_Substituent_Size(),
+            "D11_Mean_Substituent_Size": self.get_D11_Mean_Substituent_Size(),
+            "D12_Substituent_Size_StdDev": self.get_D12_Substituent_Size_StdDev(),
+            "D13_Substituent_Size_CV": self.get_D13_Substituent_Size_CV(),
+            "D14_Sub_Flexibility_Fraction": self.get_D14_Sub_Flexibility_Fraction(),
+            "D15_Sub_RigidB": self.get_D15_Sub_RigidB(),
+            "D16_Max_Gap_Size": self.get_D16_Max_Gap_Size(),
+            "D17_Min_Gap_Size": self.get_D17_Min_Gap_Size(),
+            "D18_Mean_Gap_Size": self.get_D18_Mean_Gap_Size(),
+            "D19_Gap_Size_StdDev": self.get_D19_Gap_Size_StdDev(),
+            "D20_Gap_Size_CV": self.get_D20_Gap_Size_CV(),
+        })
+        print("Group D calculations complete!")
+        return results

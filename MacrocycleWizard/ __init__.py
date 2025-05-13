@@ -12,6 +12,7 @@ from .GroupF import GroupF
 from .GroupG import GroupG
 from .GroupH import GroupH
 from .GroupI import GroupI
+from .All import All
 
 
 # Import main calculator
@@ -28,5 +29,6 @@ __all__ = [
     'GroupF',
     'GroupG',
     'GroupH',
-    'GroupI'
+    'GroupI',
+    'All'
 ]

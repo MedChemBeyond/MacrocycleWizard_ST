@@ -2,7 +2,7 @@
 from tqdm import tqdm
 from rdkit import Chem
 from rdkit.Chem.FilterCatalog import FilterCatalog, FilterCatalogParams
-
+import pandas as pd
 from .base import MacrocycleCalculator
 
 class GroupF(MacrocycleCalculator):
@@ -188,4 +188,25 @@ class GroupF(MacrocycleCalculator):
             else:
                 F13_NIH_Count.append(0)
         return F13_NIH_Count
+    
+    def calculate_all_group_f(self):
+        print("Calculating Group F descriptors...")
+        results = pd.DataFrame({
+            "F01_Num_Carbonyls": self.get_F01_Num_Carbonyls(),
+            "F02_Num_Carboxylates": self.get_F02_Num_Carboxylates(),
+            "F03_Num_Alcohols": self.get_F03_Num_Alcohols(),
+            "F04_Num_Phenols": self.get_F04_Num_Phenols(),
+            "F05_Num_NH2": self.get_F05_Num_NH2(),
+            "F06_Num_NO2": self.get_F06_Num_NO2(),
+            "F07_Num_CN": self.get_F07_Num_CN(),
+            "F08_Cyclopropyl": self.get_F08_Cyclopropyl(),
+            "F09_Sulfonyl_Count": self.get_F09_Sulfonyl_Count(),
+            "F10_Pyranose_Count": self.get_F10_Pyranose_Count(),
+            "F11_PAINS_Count": self.get_F11_PAINS_Count(),
+            "F12_Brenk_Count": self.get_F12_Brenk_Count(),
+            "F13_NIH_Count": self.get_F13_NIH_Count()
+
+        })
+        print("Group F calculations complete!")
+        return results
 
