@@ -1,0 +1,8 @@
+[client]
+toolbarMode = "viewer"
+
+
+
+
+[sever]
+maxUploadSize = 1024
