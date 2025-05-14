@@ -39,7 +39,7 @@ st.write("""
 - Group F: Functional Group related information
 - Group G: The RING interactions with the MC RINGs related molecular descriptors.
 - Group H: Topological and connectivity descriptors.
-- Group I: pKa related MolD. Which can be calculated in pka_Prediction_RawinColab.ipynb
+- Group I: pKa related MolD.
  """)
 
 # Function to calculate Group A MolDs using the new module
@@ -316,6 +316,7 @@ def calculate_all(df):
         group_f_calculator = GroupF(smiles_list)
         group_g_calculator = GroupG(smiles_list)
         group_h_calculator = GroupH(smiles_list)
+        group_i_calculator = GroupI(smiles_list)
         
         # Update progress
         progress_bar.progress(0.1)
@@ -330,11 +331,12 @@ def calculate_all(df):
         result_df_f = group_f_calculator.calculate_all_group_f()
         result_df_g = group_g_calculator.calculate_all_group_g()
         result_df_h = group_h_calculator.calculate_all_group_h()
+        result_df_i = group_i_calculator.calculate_all_group_i()
         
         # Combine all results into one DataFrame
         combined_results = pd.concat([result_df_a, result_df_b, result_df_c, result_df_d, 
-                                      result_df_e, result_df_f, result_df_g, result_df_h], axis=1)
-        
+                                      result_df_e, result_df_f, result_df_g, result_df_h, result_df_i], axis=1)
+
         progress_bar.progress(1.0)
         status_text.text("Calculations complete!")
         
@@ -769,9 +771,45 @@ with Group_I:
     st.write("Upload data and implement Group I calculations here.")
     if 'data' in st.session_state:
         data = st.session_state['data']
-        st.write("Data is available for calculations.")
-    else:
-        st.warning("Please upload data to proceed.")
+        # Add calculate button
+        if st.button("Calculate Group I MolDs"):
+            with st.spinner("Calculating Group I descriptors..."):
+                group_i_results = calculate_group_i(data)
+                
+                if group_i_results is not None:
+                    # Store results in session state
+                    st.session_state['group_i_results'] = group_i_results
+                    
+                    # Display results
+                    st.subheader("Group I Results")
+                    st.write('👏 Calculated Group I descriptors completed. Click here to download 🍾')
+                    
+                    # Combine with original data
+                    if 'combined_results_i' not in st.session_state:
+                        st.session_state['combined_results_i'] = pd.concat([data, group_i_results], axis=1)
+                    else:
+                        st.session_state['combined_results_i'] = pd.concat([
+                            st.session_state['combined_results_i'].drop(
+                                columns=[col for col in st.session_state['combined_results_i'].columns 
+                                         if col in group_i_results.columns], 
+                                errors='ignore'
+                            ),
+                            group_i_results
+                        ], axis=1)
+                        st.session_state['data'] = st.session_state['combined_results_i']
+                    
+                    # Allow download of results
+                    st.download_button(
+                        label="Download Results",
+                        data=st.session_state['combined_results_i'].to_csv(index=False),
+                        file_name=f"mold_results_{uploaded_file.name}",
+                        mime="text/csv"
+                    )
+
+                    # Display the results dataframe
+                    st.session_state['combined_results_i']
+    else:   
+        st.warning("Please upload a CSV file with SMILES data first.")
 
 with All:
     st.header("Calculate All MolDs")

@@ -86,7 +86,7 @@ with tab1:
     if 'data' in st.session_state:
         data = st.session_state['data']
         # Add calculate button
-        if st.button("Analyze Scaffolds"):
+        if st.button("Analyse Scaffolds"):
             with st.spinner("Calculating..."):
                 scaffold_results = get_scaffold_analysis()
                 
@@ -121,6 +121,8 @@ with tab1:
                     )
                     # Display the results dataframe
                     st.session_state['combined_results']
+    else:
+        st.warning("Please upload a CSV file with SMILES data first.")
 
 # Tab 2: Single Molecule Visualization
 with tab2:
