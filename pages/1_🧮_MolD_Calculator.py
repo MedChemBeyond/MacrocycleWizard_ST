@@ -351,8 +351,9 @@ def calculate_all(df):
 # Add file uploader to the main page
 st.header("Data Upload")
 uploaded_file = st.file_uploader("Upload CSV file with 'SMILES' column", type=["csv"], key="file_uploader")
+
 st.markdown("""
-            ⚠️We suggest you to refresh the page if you want to upload a new file.
+            ⚠️We suggest refreshing the page if you want to upload a new file.
             """)
 
 # Clear session state data when file is newly uploaded
