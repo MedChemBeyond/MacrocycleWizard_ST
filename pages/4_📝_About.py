@@ -2,18 +2,10 @@ import streamlit as st
 import os
 from pathlib import Path
 
-st.set_page_config(page_title='Contact', page_icon='📞', layout="wide", initial_sidebar_state="auto", menu_items=None)
-st.title('☎️ Contact')
+st.set_page_config(page_title='About', page_icon='📝', layout="wide", initial_sidebar_state="auto", menu_items=None)
+st.title('📝 About')
 
-st.subheader("Team")
-st.write("If you have any questions, suggestions, or feedback, please reach out to us!")
-st.markdown("""
-            **Author: Qiushi Feng (冯秋实)**, from [MedChem beyond lab](https://www.cassmedchem.unito.it) at UniTo, Italy🇮🇹.
 
-            **📧 Email:** Click [here](mailto:qiushi.feng@unito.it) to send me email
-
-            **🧑‍🏫 Supervisors**: Giulia Caron [📧](mailto:giulia.caron@unito.it) and Giuseppe Ermondi [📧](mailto:giuseppe.ermondi@unito.it).
-            """)
 
 st.markdown("---") 
 st.subheader("Acknowledgements")
@@ -40,25 +32,25 @@ with col1:
     if medchem_path.exists():
         st.image(str(medchem_path), use_column_width=True)
     else:
-        st.error("找不到 MedChemBeyond.png 文件")
+        st.error("Missing MedChemBeyond.png")
 
 with col2:
     if mc4dd_path.exists():
         st.image(str(mc4dd_path), use_column_width=True)
     else:
-        st.error("找不到 mc4dd.jpg 文件")
+        st.error("Missing mc4dd.jpg ")
 with col3:
-    if mc4dd_path.exists():
+    if dbmss_path.exists():
         st.image(str(dbmss_path), use_column_width=True)
     else:
-        st.error("找不到 dbmss.png 文件")
+        st.error("Missing dbmss.png ")
 col4, col5 = st.columns([1, 3])
 
 with col4:
     if eu_logo_path.exists():
         st.image(str(eu_logo_path), width=150)
     else:
-        st.error("找不到 eu-logo.jpg 文件")
+        st.error("Missing eu-logo.jpg ")
 
 with col5:
     st.markdown("""

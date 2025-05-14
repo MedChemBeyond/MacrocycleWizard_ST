@@ -350,7 +350,20 @@ def calculate_all(df):
        
 # Add file uploader to the main page
 st.header("Data Upload")
-uploaded_file = st.file_uploader("Upload CSV file with 'SMILES' column", type=["csv"])
+uploaded_file = st.file_uploader("Upload CSV file with 'SMILES' column", type=["csv"], key="file_uploader")
+st.markdown("""
+            ⚠️We suggest you to refresh the page if you want to upload a new file.
+            """)
+
+# Clear session state data when file is newly uploaded
+if uploaded_file is not None and ('previous_file' not in st.session_state or st.session_state['previous_file'] != uploaded_file.name):
+    # Store current filename to detect changes
+    st.session_state['previous_file'] = uploaded_file.name
+    
+    # Clear any previous results when a new file is uploaded
+    for key in ['scaffold_results', 'combined_results', 'data']:
+        if key in st.session_state:
+            del st.session_state[key]
 
 # Display upload results below the uploader
 if uploaded_file is not None:
@@ -369,11 +382,10 @@ if uploaded_file is not None:
         
     except Exception as e:
         st.error(f"Error reading the file: {e}")
-
 # Main content area with tabs
 Group_A, Group_B, Group_C, Group_D, Group_E, Group_F, Group_G, Group_H, Group_I,All = st.tabs([
     'Group A', 'Group B', 'Group C', 'Group D', 'Group E',
-    'Group F', 'Group G', 'Group H', 'Group I','I want All'
+    'Group F', 'Group G', 'Group H', 'Group I','I WANT ALL'
 ])
 
 # Group A tab content
@@ -807,3 +819,4 @@ with All:
                     st.session_state['combined_results_all']
     else:   
         st.warning("Please upload a CSV file with SMILES data first.")
+

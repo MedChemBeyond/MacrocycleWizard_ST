@@ -15,6 +15,12 @@ st.title("🎨 PNG Creator")
 st.header("Data Upload")
 uploaded_file = st.file_uploader("Upload CSV file with 'SMILES' column", type=["csv"])
 
+st.markdown("""
+            ⚠️We suggest refreshing the page if you want to upload a new file.
+            """)
+
+
+
 # Function to create a zip file of PNGs
 def create_zip_from_dir(dir_path):
     zip_buffer = io.BytesIO()
@@ -27,6 +33,16 @@ def create_zip_from_dir(dir_path):
                     zip_file.write(file_path, arcname)
     zip_buffer.seek(0)
     return zip_buffer
+
+
+if uploaded_file is not None and ('previous_file' not in st.session_state or st.session_state['previous_file'] != uploaded_file.name):
+    # Store current filename to detect changes
+    st.session_state['previous_file'] = uploaded_file.name
+    
+    # Clear any previous results when a new file is uploaded
+    for key in ['scaffold_results', 'combined_results', 'data']:
+        if key in st.session_state:
+            del st.session_state[key]
 
 # Display upload results below the uploader
 if uploaded_file is not None:

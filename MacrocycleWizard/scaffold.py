@@ -118,7 +118,6 @@ class ScaffoldAnalyzer(MacrocycleCalculator):
         
         # Create DataFrame with original SMILES and all scaffold representations
         scaffolds_df = pd.DataFrame({
-            'SMILES': self.smiles,
             'J01_Macrocycle_Ring_SMILES': ring_smiles,
             'J02_Macrocycle_Peripheral_SMILES': peripheral_smiles,
             'J03_Macrocycle_Ring_SMILES_Nonstripped': ring_smiles_nonstripped,
