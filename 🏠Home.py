@@ -24,7 +24,7 @@ st.subheader('🎬 Guide Video')
 col1, col2, col3 = st.columns([1, 5, 1])
 with col2:
     st.markdown("Example of how to use the Macrocycle Wizard")
-    #st.video("https://www.youtube.com/watch?v=o-YBDTqX_ZU")
+    st.video("https://www.youtube.com/watch?v=o-YBDTqX_ZU")
 
 
 

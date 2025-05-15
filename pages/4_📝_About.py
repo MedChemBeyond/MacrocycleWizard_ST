@@ -196,23 +196,35 @@ And also thank [Chenglong Li](https://maxchenglong.github.io/) for his advice in
 
 
 
+def get_image_as_base64(image_path):
+    import base64
+    with open(image_path, "rb") as img_file:
+        return base64.b64encode(img_file.read()).decode()
 
 col1, col2,col3 = st.columns(3)
 
 with col1:
     if medchem_path.exists():
-        st.image(str(medchem_path), use_column_width=True)
+        link_url = "https://www.cassmedchem.unito.it"  
+        html_code = f'<a href="{link_url}" target="_blank"><img src="data:image/png;base64,{get_image_as_base64(str(medchem_path))}" width="100%"></a>'
+        st.markdown(html_code, unsafe_allow_html=True)
     else:
         st.error("Missing MedChemBeyond.png")
 
+
 with col2:
     if mc4dd_path.exists():
-        st.image(str(mc4dd_path), use_column_width=True)
+        link_url = "http://www.mc4dd.com"
+        html_code = f'<a href="{link_url}" target="_blank"><img src="data:image/png;base64,{get_image_as_base64(str(mc4dd_path))}" width="100%"></a>'
+        st.markdown(html_code, unsafe_allow_html=True)
     else:
         st.error("Missing mc4dd.jpg ")
+        
 with col3:
     if dbmss_path.exists():
-        st.image(str(dbmss_path), use_column_width=True)
+        link_url = "https://www.dmbhs.unito.it/do/home.pl"
+        html_code = f'<a href="{link_url}" target="_blank"><img src="data:image/png;base64,{get_image_as_base64(str(dbmss_path))}" width="100%"></a>'
+        st.markdown(html_code, unsafe_allow_html=True)
     else:
         st.error("Missing dbmss.png ")
 col4, col5 = st.columns([1, 3])
