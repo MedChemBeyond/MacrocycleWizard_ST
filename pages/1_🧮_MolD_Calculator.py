@@ -30,17 +30,6 @@ if 'page_config_set' not in st.session_state:
 
 st.title("🧮 MolD Calculator")
 
-st.write("""
-- Group A: Basic Descriptors: Linpinski, Veber and Macrocycle Ring Size and Kier's Index
-- Group B: Descriptors Related to the Macrocycle Ring Core
-- Group C: Other MolD about the overall macrocycle compound
-- Group D: Regarding the Macrocycle Substituents
-- Group E: Heteroatmos related MolD
-- Group F: Functional Group related information
-- Group G: The RING interactions with the MC RINGs related molecular descriptors.
-- Group H: Topological and connectivity descriptors.
-- Group I: pKa related MolD.
- """)
 
 # Function to calculate Group A MolDs using the new module
 def calculate_group_a(df):
@@ -385,6 +374,20 @@ if uploaded_file is not None:
         
     except Exception as e:
         st.error(f"Error reading the file: {e}")
+
+st.info("""
+##### Macrocycle Molecular Descriptors (MolD) Groups
+- Group A: Basic Descriptors: Linpinski, Veber and Macrocycle Ring Size and Kier's Index
+- Group B: Descriptors Related to the Macrocycle Ring Core
+- Group C: Other MolD about the overall macrocycle compound
+- Group D: Regarding the Macrocycle Substituents
+- Group E: Heteroatmos related MolD
+- Group F: Functional Group related information
+- Group G: The RING interactions with the MC RINGs related molecular descriptors.
+- Group H: Topological and connectivity descriptors.
+- Group I: pKa related MolD.
+ """)
+
 # Main content area with tabs
 Group_A, Group_B, Group_C, Group_D, Group_E, Group_F, Group_G, Group_H, Group_I,All = st.tabs([
     'Group A', 'Group B', 'Group C', 'Group D', 'Group E',
@@ -769,6 +772,9 @@ with Group_H:
 with Group_I:
     st.header("pKa related MolD")
     st.write("Upload data and implement Group I calculations here.")
+    st.write(""" 
+    ⚠️ Attention: These MolDs were calculated by a Graph Neural Network model so it might take longer time.You can try on [MolGpka](https://xundrug.cn/molgpka) instead.
+    """)
     if 'data' in st.session_state:
         data = st.session_state['data']
         # Add calculate button
