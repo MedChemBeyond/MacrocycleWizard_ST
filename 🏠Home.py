@@ -19,13 +19,28 @@ st.markdown("""
     - **🎨 PNG Creator**: You can create PNG images of the macrocyclic compounds.
     """)
 
-
 st.subheader('🎬 Guide Video')
-col1, col2, col3 = st.columns([1, 5, 1])
-with col2:
-    st.markdown("Example of how to use the Macrocycle Wizard")
-    st.video("https://www.youtube.com/watch?v=o-YBDTqX_ZU")
+YouTube, Bilibili = st.tabs(["Youtube", "Bilibili"])
+col1, col2, col3 = st.columns([1, 3, 1])
 
 
 
-
+#with col2:
+#    with YouTube:
+#        st.markdown("Example of how to use the Macrocycle Wizard")
+#
+#        # 使用HTML组件嵌入YouTube视频并控制大小
+#        youtube_html = """
+#        <iframe width="1080" height="600" src="https://www.youtube.com/embed/o-YBDTqX_ZU" 
+#        frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; 
+#        gyroscope; picture-in-picture" allowfullscreen></iframe>
+#        """
+#        st.components.v1.html(youtube_html, height=600)
+#
+#    with Bilibili:
+#        bilibili_html = """
+#        <iframe src="//player.bilibili.com/player.html?bvid=BV1Ks411r7pK&autoplay=0"
+#        scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"
+#        width="100%" height="600px"> </iframe>
+#        """
+#        st.components.v1.html(bilibili_html, height=600)

@@ -10,7 +10,7 @@ with col2:
     
     st.markdown("#### If you have questions, please contact:")
     
-    st.markdown("**Qiushi Feng (冯秋实)** (📧 qiushi.feng*unito.it)")
+    st.markdown("**[Qiushi Feng (冯秋实)](https://www.linkedin.com/in/qiushi-feng-79574126a)** (📧 qiushi.feng*unito.it)")
     st.markdown("**Giulia Caron** (📧  giulia.caron*unito.it)")
     st.markdown("**Giuseppe Ermondi** (📧  giuseppe.ermondi*unito.it)")
     

@@ -128,7 +128,9 @@ with tab1:
 with tab2:
     st.subheader("Single Molecule Scaffold Visualisation")
     st.write("Enter a SMILES string and click 'Visualise Scaffolds' to see different scaffold representations.")
-
+    st.markdown("""
+<p>Example SMILES: '<b>[H][C@@]12[C@@H](C)C(=O)[C@H](C)C[C@@](C)(OC)[C@H](O[C@@H]3O[C@H](C)C[C@@H]([C@H]3O)N(C)C)[C@@H](C)C(=O)[C@@H](C)C(=O)O[C@H](CC)[C@@]1(C)OC(=O)N2CCCCN1C=NC(=C1)C1=CC=CN=C1</b>' (Telithromycin)</p>
+""", unsafe_allow_html=True)
     # Input for SMILES
     smiles_input = st.text_input("SMILES", placeholder="Enter SMILES representation of a molecule")
     

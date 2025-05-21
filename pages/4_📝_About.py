@@ -20,10 +20,14 @@ scaffold_path = root_dir / "figures" / "scaffold.png"
 
 
 st.markdown("""
-## Introdcution 
-This **open-source** and **free** python script allow users to calculate MolD for macrocyclic compounds(MC) in different aspect. This will help users to identify and classify different kinds of macrocycle compounds. And it can also help for machine learning model for MC properties. 
+## Introduction 
+This **open-source** and **free** python based webserver allow users to calculate MolD for macrocyclic compounds(MC) in different aspect. 
+This webserver is aimed at helping users to identify and classify different kinds of macrocycle compounds. And it can also help for machine learning model data preparation for MC properties. 
 
-In order to describe a MC as comprehensive as possible, we purpose  **135** MolDs, including 130 numeric and 5 script MolD respectively. The **135** MolDs are divided into **8** groups, most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f) and [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), inlcuding:
+In order to describe a MC as comprehensive as possible, we purpose **135** MolDs,
+            including 130 numeric (Group A-I, within 🧮 MolD Calculator) and 5 script MolD (Group J, within 🏗️ Scaffold Analysis), respectively. 
+            The **135** MolDs are divided into **9** groups, most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f) and [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), 
+            including:
 
 - **Group A**: Basic Descriptors: Linpinski, Veber and Macrocycle Ring Size and Kier's Index
 - **Group B**: Descriptors Related to the Macrocycle Ring Core
@@ -33,13 +37,13 @@ In order to describe a MC as comprehensive as possible, we purpose  **135** MolD
 - **Group F**: Functional Group related information
 - **Group G**: The RING interactions with the MC RINGs related molecular descriptors.
 - **Group H**: Topological and connectivity descriptors.
-- **Group I**: pKa related MolD. 
+- **Group I**: **Predicted** pKa related MolD, with the package [MolGpka](https://xundrug.cn/molgpka) by [Pan et al. (2020)](https://pubs.acs.org/doi/10.1021/acs.jcim.1c00075)
 - **Group J**: Script MolDs, mostly related to the SMILES structures about the scaffold. 
 
 **The details for each MolDs can be found below.**
 """)
 
-
+### Add the image of MolD list
 if mold_path.exists():
     st.image(str(mold_path), use_column_width=True)
 else:
@@ -51,18 +55,24 @@ st.markdown("""
 
 ### Group A
 
-- `A01_molecular_weights` to `A06_Num_Rotatable_Bonds`: Lipinski and Veber's molecular descriptors.
-- `A07_ring_sizes`: The max macrocycle ring size in the MC
-- `A08_Kier_index`: Kier's flexibility index, as know as Phi or Φ. See more on [Kier's et al.,1997](https://onlinelibrary.wiley.com/doi/abs/10.1002/qsar.19890080307)
+- `A01_molecular_weights` to `A06_Num_Rotatable_Bonds`: [Lipinski](https://www.sciencedirect.com/science/article/pii/S0169409X96004231) and [Veber's](https://pubs.acs.org/doi/10.1021/jm020017n) molecular descriptors,including:
+    - A01_MW: Molecular weight
+    - A02_LogP: Octanol-water partition coefficient
+    - A03_HBD: Number of hydrogen bond donors
+    - A04_HBA: Number of hydrogen bond acceptors
+    - A05_TPSA: Topological polar surface area
+    - A06_Num_Rotatable_Bonds: Number of rotatable bonds
+- `A07_MRS`: The max macrocycle ring size in the MC
+- `A08_KI`: Kier's flexibility index, as know as Phi or Φ. See more on [Kier's et al.,1997](https://onlinelibrary.wiley.com/doi/abs/10.1002/qsar.19890080307)
   
 ### Group B
 
 - `B01_free_amide_counts` to `B05_macrocycle_amide_ratios`: MolD related to the molecular amide bonds. Please check the definition in the Supplementary information of [Feng et al., 2025](https://www.nature.com/articles/s41597-024-04302-z)
-- `B06_Ring_Chiral_Centers_Normalised`:Count of carbon atoms in the main MC ring that are chiral centers, normalized for overall ring size
+- `B06_Ring_Chiral_Centers_Normalised`: Count of carbon atoms in the main MC ring that are chiral centers, normalized for overall ring size. i.e. `B06_Ring_Chiral_Centers_Normalised` = `(Number of chiral centers in the ring)` / `(Total number of heavy atoms in the ring)`
 - `B07_Normalised_Ring_Sizes`: Ring size normalized by total heavy atom count
 - `B08_Ring_Heteros_Normalised`: Ratio of heteroatoms in the ring to ring size
 - `B09_Macrocycle_Fsp3`: Fraction of sp³ hybridized carbon atoms in the macrocycle
-- `B10_rComplxC`: Ring complexity index (carbon-based)
+- `B10_rComplxC`: Ring complexity index (carbon-based):`B10_rComplxC` = `Ring carbons valances not bonded to H` / `Total ring carbon valances` = `(2rC - rCH)` / `2rC`
 
 ### Group C: Overall Molecular Composition
 - `C01_heavy_atom_counts`: The number of Heavy atoms
@@ -154,10 +164,10 @@ st.markdown("""
 - `H14` to `H23`: Same MolD calculated for the ring structure.
 
 ### Group I
-This group used the package [MolGpka](https://github.com/Xundrug/MolGpKa), published by [Pan et al., 2021](https://pubs.acs.org/doi/10.1021/acs.jcim.1c00075). Though the prediction model have already be trained, the GNN models requires a large computional source so this was calculated in a separated Jupyter Notebook on Google Colab.Not in the main Python script
+This group used the package [MolGpka](https://github.com/Xundrug/MolGpKa), published by [Pan et al., 2021](https://pubs.acs.org/doi/10.1021/acs.jcim.1c00075). 
 
 - `I01_acid_count` and `I02_base_count`: The number of acid/base centre
-- `I03_most_acidic` and `I04_most_basic` : The pKa of the most acid/base centre. If the number of acid/base centre is 0, then return 14.
+- `I03_most_acidic` and `I04_most_basic` : The predicted pKa of the most acid/base centre. **If the number of acid/base centre is 0, then return 14**.
 
 ### Group J
 - `J01_ring_smiles` and `J02_peripheral_smiles_list`: Please check the definition of '**Ring**' and '**Peripheral**' on [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)
