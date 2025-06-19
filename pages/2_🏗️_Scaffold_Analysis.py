@@ -11,40 +11,22 @@ import os
 st.set_page_config(page_title='Scaffold Analysis', page_icon='🏗️', layout="wide", initial_sidebar_state="auto", menu_items=None)
 st.title("🏗️ Scaffold Analysis")
 
+uploaded_file = st.session_state.get('uploaded_file', None)
+# Display dataframe preview
 
-# Add file uploader to the main page
-st.header("Data Upload")
-uploaded_file = st.file_uploader("Upload CSV file with 'SMILES' column", type=["csv"])
-st.markdown("""
-            ⚠️We suggest refreshing the page if you want to upload a new file.
-            """)
-# Clear session state data when file is newly uploaded
-if uploaded_file is not None and ('previous_file' not in st.session_state or st.session_state['previous_file'] != uploaded_file.name):
-    # Store current filename to detect changes
-    st.session_state['previous_file'] = uploaded_file.name
-    
-    # Clear any previous results when a new file is uploaded
-    for key in ['scaffold_results', 'combined_results', 'data']:
-        if key in st.session_state:
-            del st.session_state[key]
 
-# Display upload results below the uploader
-if uploaded_file is not None:
-    try:
-        # Read the CSV file
-        df = pd.read_csv(uploaded_file)
-        st.success(f"File successfully uploaded: {uploaded_file.name}")
-        
-        # Store the dataframe in session state for access across tabs
-        st.session_state['data'] = df
-        st.info(f"Loaded {df.shape[0]} rows and {df.shape[1]} columns.")
-        
-        # Display dataframe preview
-        st.subheader("Data Preview")
-        st.dataframe(df.head(5))
-        
-    except Exception as e:
-        st.error(f"Error reading the file: {e}")
+
+# 在其他页面开头添加
+if 'data' not in st.session_state:
+    st.warning("⚠️ No data loaded. Please upload a CSV file on the main page first.")
+    st.stop()
+else:
+    df = st.session_state['data']
+    st.success(f"✅  data: {st.session_state.get('previous_file', 'Unknown file')} ({df.shape[0]} rows)")
+
+st.subheader("Data Preview")
+st.dataframe(df.head(5))
+
 
 
 def get_scaffold_analysis():
