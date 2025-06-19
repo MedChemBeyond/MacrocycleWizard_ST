@@ -156,6 +156,15 @@ if uploaded_file is not None:
         st.error(f"Error reading the file: {e}")
 
 
+
+
+st.markdown("""
+            ---
+           ###### 🇪🇺 This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916.
+            """)
+
+
+
 #st.subheader('🎬 Guide Video')
 #YouTube, Bilibili = st.tabs(["Youtube", "Bilibili"])
 #col1, col2, col3 = st.columns([1, 3, 1])

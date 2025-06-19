@@ -345,7 +345,7 @@ if 'data' not in st.session_state:
     st.stop()
 else:
     df = st.session_state['data']
-    st.success(f"Using data: {st.session_state.get('previous_file', 'Unknown file')} ({df.shape[0]} rows)")
+    st.success(f"✅ Using data: {st.session_state.get('previous_file', 'Unknown file')} ({df.shape[0]} rows)")
 uploaded_file = st.session_state.get('uploaded_file', None)
 # Display dataframe preview
 st.subheader("Data Preview")
@@ -844,3 +844,8 @@ with All:
     else:   
         st.warning("Please upload a CSV file with SMILES data first.")
 
+st.markdown("""
+
+           ###### 🇪🇺 This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916.
+
+            """)

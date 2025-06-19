@@ -185,3 +185,11 @@ with tab2:
                 st.info("Please check that the SMILES string is valid.")
         else:
             st.warning("Please enter a SMILES string first.")
+
+
+
+st.markdown("""
+            ---
+           ##### 🇪🇺 This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916.
+            ---
+            """)
