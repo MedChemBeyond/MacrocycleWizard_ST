@@ -19,12 +19,12 @@ st.markdown("""
     - **🎨 PNG Creator**: You can create PNG images of the macrocyclic compounds.
     """)
 
-st.subheader('🎬 Guide Video')
-YouTube, Bilibili = st.tabs(["Youtube", "Bilibili"])
-col1, col2, col3 = st.columns([1, 3, 1])
-
-
-
+#st.subheader('🎬 Guide Video')
+#YouTube, Bilibili = st.tabs(["Youtube", "Bilibili"])
+#col1, col2, col3 = st.columns([1, 3, 1])
+#
+#
+#
 #with col2:
 #    with YouTube:
 #        st.markdown("Example of how to use the Macrocycle Wizard")

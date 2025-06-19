@@ -117,20 +117,31 @@ class MolCalculator:
         E27_PeriphHetero_over_PeriphHA = self.groupe.get_E27_PeriphHetero_over_PeriphHA()
         E28_rComplxHet = self.groupe.get_E28_rComplxHet()
         print("Hooray! 🎉 Group E MolD calculation succeed!!")
-    #
-        F01_Num_Carbonyls = self.groupf.get_F01_Num_Carbonyls()
-        F02_Num_Carboxylates = self.groupf.get_F02_Num_Carboxylates()
-        F03_Num_Alcohols = self.groupf.get_F03_Num_Alcohols()
-        F04_Num_Phenols = self.groupf.get_F04_Num_Phenols()
-        F05_Num_NH2 = self.groupf.get_F05_Num_NH2()
-        F06_Num_NO2 = self.groupf.get_F06_Num_NO2()
-        F07_Num_CN = self.groupf.get_F07_Num_CN()
-        F08_Cyclopropyl = self.groupf.get_F08_Cyclopropyl()
-        F09_Sulfonyl_Count = self.groupf.get_F09_Sulfonyl_Count()
-        F10_Pyranose_Count = self.groupf.get_F10_Pyranose_Count()
-        F11_PAINS_Count = self.groupf.get_F11_PAINS_Count()
-        F12_Brenk_Count = self.groupf.get_F12_Brenk_Count()
-        F13_NIH_Count = self.groupf.get_F13_NIH_Count()
+    # Group F
+        F01_Num_Secondary_or_Tertiary_Amides = self.groupf.get_F01_Num_secondary_or_tertiary_amides()
+        F02_Num_Ethers = self.groupf.get_F02_Num_ethers()
+        F03_Num_Tertiary_Amines = self.groupf.get_F03_Num_tertiary_amines()
+        F04_Num_Secondary_Amines = self.groupf.get_F04_Num_secondary_amines()
+        F05_Num_Aliphatic_Alcohols = self.groupf.get_F05_Num_aliphatic_alcohols()
+        F06_Num_Carboxylic_Acids = self.groupf.get_F06_Num_carboxylic_acids()
+        F07_Num_Aromatic_Carbonyls = self.groupf.get_F07_Num_aromatic_carbonyls()
+        F08_Num_Aromatic_Hydroxyls = self.groupf.get_F08_Num_aromatic_hydroxyls()
+        F09_Num_Sulfonamides = self.groupf.get_F09_Num_sulfonamides()
+        F10_Num_Aromatic_Amines = self.groupf.get_F10_Num_aromatic_amines()
+        F11_Num_Aliphatic_Amines = self.groupf.get_F11_Num_aliphatic_amines()
+        F12_Num_Esters = self.groupf.get_F12_Num_esters()
+        F13_Num_Alkenes = self.groupf.get_F13_Num_alkenes()
+        F14_Num_Ketones = self.groupf.get_F14_Num_ketones()
+        F15_Num_Ureas = self.groupf.get_F15_Num_ureas()
+        F16_Num_Thioethers = self.groupf.get_F16_Num_thioethers()
+        F17_Num_Nitriles = self.groupf.get_F17_Num_nitriles()
+        F18_Num_Carbamates = self.groupf.get_F18_Num_carbamates()
+        F19_Num_Sulfones = self.groupf.get_F19_Num_sulfones()
+        F20_Num_Guanidines = self.groupf.get_F20_Num_guanidines()
+        F21_Pyranose_Count = self.groupf.get_F21_Pyranose_Count()
+        F22_PAINS_Count = self.groupf.get_F22_PAINS_Count()
+        F23_Brenk_Count = self.groupf.get_F23_Brenk_Count()
+        F24_NIH_Count = self.groupf.get_F24_NIH_Count()
         print("Hooray! 🎉 Group F MolD calculation succeed!!")
 
         print("Group G MolD calculation started! This process might take a little longer time...🍵")
@@ -169,7 +180,7 @@ class MolCalculator:
         print("Hooray! 🎉 Group H MolD calculation succeed!!")
 
         
-        print("Hooray! 🎉 Group H MolD calculation succeed!!")
+        print("Hooray! 🎉 Group I MolD calculation succeed!!")
             
         result_df = pd.DataFrame({
           "A01_MW": A01_molecular_weights,
@@ -263,19 +274,30 @@ class MolCalculator:
            "E27_PeriphHetero_over_PeriphHA": E27_PeriphHetero_over_PeriphHA,
            "E28_rComplxHet":E28_rComplxHet,
 #
-           "F01_Num_Carbonyls": F01_Num_Carbonyls,
-           "F02_Num_Carboxylates": F02_Num_Carboxylates,
-           "F03_Num_Alcohols": F03_Num_Alcohols, 
-           "F04_Num_Phenols": F04_Num_Phenols,
-           "F05_Num_NH2": F05_Num_NH2,
-           "F06_Num_NO2": F06_Num_NO2,
-           "F07_Num_CN": F07_Num_CN,
-           "F08_Cyclopropyl":F08_Cyclopropyl,
-           "F09_Sulfonyl_Count": F09_Sulfonyl_Count,
-           "F10_Pyranose_Count": F10_Pyranose_Count,
-           "F11_PAINS_Count": F11_PAINS_Count,
-           "F12_Brenk_Count": F12_Brenk_Count,
-           "F13_NIH_Count": F13_NIH_Count,
+        "F01_Num_Secondary_or_Tertiary_Amides": F01_Num_Secondary_or_Tertiary_Amides,
+        "F02_Num_Ethers": F02_Num_Ethers,
+        "F03_Num_Tertiary_Amines": F03_Num_Tertiary_Amines,
+        "F04_Num_Secondary_Amines": F04_Num_Secondary_Amines,
+        "F05_Num_Aliphatic_Alcohols": F05_Num_Aliphatic_Alcohols,
+        "F06_Num_Carboxylic_Acids": F06_Num_Carboxylic_Acids,
+        "F07_Num_Aromatic_Carbonyls": F07_Num_Aromatic_Carbonyls,
+        "F08_Num_Aromatic_Hydroxyls": F08_Num_Aromatic_Hydroxyls,
+        "F09_Num_Sulfonamides": F09_Num_Sulfonamides,
+        "F10_Num_Aromatic_Amines": F10_Num_Aromatic_Amines,
+        "F11_Num_Aliphatic_Amines": F11_Num_Aliphatic_Amines,
+        "F12_Num_Esters": F12_Num_Esters,
+        "F13_Num_Alkenes": F13_Num_Alkenes,
+        "F14_Num_Ketones": F14_Num_Ketones,
+        "F15_Num_Ureas": F15_Num_Ureas,
+        "F16_Num_Thioethers": F16_Num_Thioethers,
+        "F17_Num_Nitriles": F17_Num_Nitriles,
+        "F18_Num_Carbamates": F18_Num_Carbamates,
+        "F19_Num_Sulfones": F19_Num_Sulfones,
+        "F20_Num_Guanidines": F20_Num_Guanidines,
+        "F21_Pyranose_Count": F21_Pyranose_Count,
+        "F22_PAINS_Count": F22_PAINS_Count,
+        "F23_Brenk_Count": F23_Brenk_Count,
+        "F24_NIH_Count": F24_NIH_Count,
           
            "G01_Spiro_atom_Normalised":G01_Spiro_atom_Normalised,
            "G02_Fused_bond_Normalised":G02_Fused_bond_Normalised,
@@ -309,6 +331,10 @@ class MolCalculator:
             "H21_Chi0_Ring": H21_Chi0_Ring,
             "H22_DeltaChi0_Ring": H22_DeltaChi0_Ring,
             "H23_Chi6p_Ring": H23_Chi6p_Ring,
+            "I01_acid_count": self.groupi.get_I01_acid_count(),
+            "I02_base_count": self.groupi.get_I02_base_count(),
+            "I03_most_acidic": self.groupi.get_I03_most_acidic(),
+            "I04_most_basic": self.groupi.get_I04_most_basic(),
 
             #"J01_Macrocycle_Ring_SMILES": J01_ring_smiles,
             #"J02_Macrocycle_Peripheral_Smiles": J02_peripheral_smiles_list,
