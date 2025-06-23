@@ -845,7 +845,5 @@ with All:
         st.warning("Please upload a CSV file with SMILES data first.")
 
 st.markdown("""
-
            ###### 🇪🇺 This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916.
-
             """)

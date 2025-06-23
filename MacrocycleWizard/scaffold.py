@@ -27,40 +27,45 @@ class ScaffoldAnalyzer(MacrocycleCalculator):
         return J01_ring_smiles
 
     def get_J02_macrocycle_peripheral_smiles(self):
+        def get_single_J01_ring_smiles(mol_index):
+            """Get J01 ring smiles for a single molecule index for fallback"""
+            if hasattr(self, 'ring_mol_stripped') and mol_index < len(self.ring_mol_stripped):
+                return Chem.MolToSmiles(self.ring_mol_stripped[mol_index])
+            return ""
+        
         J02_peripheral_smiles_list = []
         for i, mol in enumerate(tqdm(self.mols)):
             ri = mol.GetRingInfo()
             atoms_ring = set(max(ri.AtomRings(), key=len))
-            
             peripheral_atoms = set()
             peripheral_groups = []
-
+            
             for ring_atom_idx in atoms_ring:
                 ring_atom = mol.GetAtomWithIdx(ring_atom_idx)
                 for neighbor in ring_atom.GetNeighbors():
                     neighbor_idx = neighbor.GetIdx()
                     if neighbor_idx not in atoms_ring and neighbor.GetSymbol() != 'H':
-
-                        if neighbor.IsInRing():  
+                        if neighbor.IsInRing():
                             for ring in ri.AtomRings():
                                 if neighbor_idx in ring:
-                                    if len(ring) <= 3: 
+                                    if len(ring) <= 3:
                                         connection_points = sum(1 for atom_idx in ring if any(
                                             neigh.GetIdx() in atoms_ring for neigh in mol.GetAtomWithIdx(atom_idx).GetNeighbors()))
                                         if connection_points >= 1:
                                             peripheral_atoms.update(ring)
-                        else:  
+                        else:
                             peripheral_atoms.add(neighbor_idx)
-
+            
             if peripheral_atoms:
                 atoms_to_use = list(peripheral_atoms.union(atoms_ring))
                 try:
                     peripheral_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=atoms_to_use)
                     J02_peripheral_smiles_list.append(peripheral_smiles)
                 except:
-                    J02_peripheral_smiles_list.append("")
+                    J02_peripheral_smiles_list.append(get_single_J01_ring_smiles(i))
             else:
-                J02_peripheral_smiles_list.append("")
+                # If no peripheral atoms found, fallback to J01 ring smiles
+                J02_peripheral_smiles_list.append(get_single_J01_ring_smiles(i))
                 
         return J02_peripheral_smiles_list
     
