@@ -704,7 +704,7 @@ with Group_G:
         st.warning("Please upload a CSV file with SMILES data first.")
 
 with Group_H:
-    st.header("Topological and connectivity descriptors")
+    st.header("Topological descriptors")
     st.write("These descriptors focus on the topological and connectivity features of the macrocycle.")
     if 'data' in st.session_state:
         data = st.session_state['data']
