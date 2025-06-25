@@ -55,24 +55,18 @@ st.markdown("""
 
 ### Group A
 
-- `A01_molecular_weights` to `A06_Num_Rotatable_Bonds`: [Lipinski](https://www.sciencedirect.com/science/article/pii/S0169409X96004231) and [Veber's](https://pubs.acs.org/doi/10.1021/jm020017n) molecular descriptors,including:
-    - A01_MW: Molecular weight
-    - A02_LogP: Octanol-water partition coefficient
-    - A03_HBD: Number of hydrogen bond donors
-    - A04_HBA: Number of hydrogen bond acceptors
-    - A05_TPSA: Topological polar surface area
-    - A06_Num_Rotatable_Bonds: Number of rotatable bonds
-- `A07_MRS`: The max macrocycle ring size in the MC
-- `A08_KI`: Kier's flexibility index, as know as Phi or Φ. See more on [Kier's et al.,1997](https://onlinelibrary.wiley.com/doi/abs/10.1002/qsar.19890080307)
+- `A01_molecular_weights` to `A06_Num_Rotatable_Bonds`: Lipinski and Veber's molecular descritops.
+- `A07_ring_sizes`: The max macrocycle ring size in the MC
+- `A08_Kier_index`: Kier's flexibility index, as know as Phi or Φ. See more on [Kier's et al.,1997](https://onlinelibrary.wiley.com/doi/abs/10.1002/qsar.19890080307)
   
 ### Group B
 
 - `B01_free_amide_counts` to `B05_macrocycle_amide_ratios`: MolD related to the molecular amide bonds. Please check the definition in the Supplementary information of [Feng et al., 2025](https://www.nature.com/articles/s41597-024-04302-z)
-- `B06_Ring_Chiral_Centers_Normalised`: Count of carbon atoms in the main MC ring that are chiral centers, normalized for overall ring size. i.e. `B06_Ring_Chiral_Centers_Normalised` = `(Number of chiral centers in the ring)` / `(Total number of heavy atoms in the ring)`
+- `B06_Ring_Chiral_Centers_Normalised`:Count of carbon atoms in the main MC ring that are chiral centers, normalized for overall ring size
 - `B07_Normalised_Ring_Sizes`: Ring size normalized by total heavy atom count
 - `B08_Ring_Heteros_Normalised`: Ratio of heteroatoms in the ring to ring size
 - `B09_Macrocycle_Fsp3`: Fraction of sp³ hybridized carbon atoms in the macrocycle
-- `B10_rComplxC`: Ring complexity index (carbon-based):`B10_rComplxC` = `Ring carbons valances not bonded to H` / `Total ring carbon valances` = `(2rC - rCH)` / `2rC`
+- `B10_rComplxC`: Ring complexity index (carbon-based)
 
 ### Group C: Overall Molecular Composition
 - `C01_heavy_atom_counts`: The number of Heavy atoms
@@ -108,10 +102,11 @@ st.markdown("""
 - `E28_rComplxHet`: Ring complexity index considering heteroatoms
 
 ### Group F: Functional Group Counts
-- `F01` to `F10`: Counts of specific functional groups (carbonyls, carboxylates, alcohols, etc.)
-- `F11_PAINS_Count`: Count of Pan Assay Interference Compounds substructures ([PAINS](https://pubs.acs.org/doi/10.1021/jm901137j)).
-- `F12_Brenk_Count`: Count of [Brenk filter](https://chemistry-europe.onlinelibrary.wiley.com/doi/10.1002/cmdc.200700139)  matches(undesirable PK/toxicity substructures)
-- `F13_NIH_Count`: Count of [NIH filter](https://pubs.rsc.org/en/content/articlelanding/2015/ob/c4ob02287d) matches (reactive/excluded functional groups)
+- `F01_Num_Secondary_or_Tertiary_Amides` to `F20_Num_guanidines`: Count Most Common Functional Groups in Bioactive Molecules according to [Ertl et al.](https://pubs.acs.org/doi/10.1021/acs.jmedchem.0c00754)
+  
+- `F22_PAINS_Count`: Count of Pan Assay Interference Compounds substructures ([PAINS](https://pubs.acs.org/doi/10.1021/jm901137j)).
+- `F23_Brenk_Count`: Count of [Brenk filter](https://chemistry-europe.onlinelibrary.wiley.com/doi/10.1002/cmdc.200700139)  matches(undesirable PK/toxicity substructures)
+- `F24_NIH_Count`: Count of [NIH filter](https://pubs.rsc.org/en/content/articlelanding/2015/ob/c4ob02287d) matches (reactive/excluded functional groups)
 
 ### Group G: Ring Interaction Descriptors
 - `G01_Spiro_atom_Normalised`: Ratio of spiro atoms to ring size. We here by define Spiro atom as the shared **atom** for both the **Macrocycle ring** and **another ring**. i.e., These two ring linked with each other directly by **one** single ring.
@@ -130,49 +125,31 @@ st.markdown("""
     - Amide bonds
     -  Double, triple and aromatic bonds
 
-### Group H: Topological and Connectivity MolD
+### Group H: Topological MolD
 
 💡 **In this group of MolDs, we calculated the MolD by the package [PyBioMed](https://github.com/gadsbyfly/PyBioMed), the details can be found [here](https://www.researchgate.net/publication/235919348_manual_for_chemopy).**
 
+- `H01_Weiner` and `H02_Weiner_Ring`: Weiner Index, a topological MolD that describe the molecular(macrocyclic ring) size 
+- `H03_Harary` and `H04_Harary_Ring`: Harary Number, describing the atom distance inside the molecular(macrocyclic ring).A topological measurement of molecular compactness
+- `H05_Balaban` and `H06_Balaban_Ring`: a topological molecular descriptor which can distinguish different molecular structures even with high similarity and can be used as a tool for QSAR model in drug design.
+- `H07_BertzCT` and `H08_BertzCT_Ring`: a topological measurement of molecular complexity.
+- `H09_Xu` and `H10_Xu_Ring`: Express a molecular with hydrogen-depleted graph based on the adjacency matrix **A** and the distance matrix **D**, which is considered to be a useful parameter in the QSPR/QSAR studies49.
+- `H11_Petitjean`: a shape measurement to describe if the molecular shape is a ring or acyclic.
+- `H12_Zagreb1` and `H13_Zagreb2`:  Describing Molecular connectivity: Zagreb index with order 1 (ZM1) - reflects the degree of branching of a molecule based on vertex degrees. Zagreb index with order 2 (ZM2) - takes into account the connectivity of adjacent atoms 
 
-- `H01_Balaban_J_Index`: A topological index sensitive to ring structures and substituent distribution patterns. Particularly useful for macrocycles to optimize substituent arrangement.
-
-- `H02_BertzCT`: Quantifies topological complexity of macrocycles, correlating with synthetic feasibility and conformational diversity. Useful for ranking candidate structures.
-
-- `H03_Petitjean_Index`: Characterizes ring shape through diameter/radius ratio, helping to match macrocycles to target binding pocket geometry.
-
-- `H04_Gutman_Index`: Based on simple vertex degree to characterize topological features, useful for structural classification of macrocycles.
-
-- `H05_Radius` and `H05_Diameter`: Direct quantification of macrocycle size parameters, useful for excluding molecules that don't match target binding pocket dimensions.
-
-- `H06_Graph_Distance_Index`: Focuses on local distance features, reflecting the arrangement patterns of atoms within the macrocycle. Alternative to Wiener index.
-
-- `H07_Xu_Index`: Weights polar atom distribution, balancing membrane permeability and target binding. Essential for transmembrane macrocycles.
-
-- `H08_Harary_Number`: Captures short-range interactions (hydrogen bonds/π-π stacking), essential for designing self-folding macrocycles like cyclic peptides.
-
-- `H09_Chi0`: Reflects basic topological size and complexity of macrocycles. Selected for its ability to characterize overall molecular size, directly impacting pharmacokinetic properties like solubility.
-
-- `H10_Chi4pc`: Measures mixed path/cluster topological features in macrocycles. Chosen to capture complex ring systems with branching, distinguishing between rigid rings and flexible chains relevant for target binding.
-
-- `H11_Chiv3c`: Valence-adjusted connectivity for 3-atom clusters. Incorporates electronic properties of atoms, capturing hydrogen bond donors/acceptors and polarity features crucial for macrocycle binding.
-
-- `H12_DeltaChi0`: Measures deviation between electronic distribution and topological structure. Selected for potential correlation with molecular polarity and charge distribution, predicting macrocycle solubility and membrane permeability.
-
-- `H13_Chi6p`: Characterizes extended continuous atom chains in macrocycles. Higher-order path descriptors reflect ring extensibility and conformational flexibility, influencing binding mode and pocket size matching.
-
-- `H14` to `H23`: Same MolD calculated for the ring structure.
 
 ### Group I
-This group used the package [MolGpka](https://github.com/Xundrug/MolGpKa), published by [Pan et al., 2021](https://pubs.acs.org/doi/10.1021/acs.jcim.1c00075). 
+This group used the package [MolGpka](https://github.com/Xundrug/MolGpKa), published by [Pan et al., 2021](https://pubs.acs.org/doi/10.1021/acs.jcim.1c00075). Though the prediction model have already be trained, the GNN models requires a large computional source so this was calculated in a separated Jupyter Notebook on Google Colab.Not in the main Python script
 
 - `I01_acid_count` and `I02_base_count`: The number of acid/base centre
-- `I03_most_acidic` and `I04_most_basic` : The predicted pKa of the most acid/base centre. **If the number of acid/base centre is 0, then return 14**.
+- `I03_most_acidic` and `I04_most_basic` : The pKa of the most acid/base centre. If the number of acid/base centre is 0, then return 14.
 
 ### Group J
 - `J01_ring_smiles` and `J02_peripheral_smiles_list`: Please check the definition of '**Ring**' and '**Peripheral**' on [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)
 - `J03_macrocycle_ring_smiles_nonstripped` : Macrocycle ring and the first substitutional fragment attached to the ring, regardless if it is a peripheral atom (HA = 1) or subsitution (HA >= 2).
 - `J04_Murcko_Scaffold_SMILES` and `J05_Generic_Murcko_Scaffold_SMILES`: The SMILES of Murcko Scaffold.
+
+
 """)
 
 if scaffold_path.exists():
