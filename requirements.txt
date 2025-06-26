@@ -1,31 +1,10 @@
-# 最小化版本 - 让 pip 自动解决依赖冲突
+# 最基本版本 - 先让应用运行起来
 streamlit
 pandas
 numpy
 matplotlib
 plotly
-seaborn
-Pillow
-ipython
 rdkit-pypi
-py3Dmol
-molvs
-PyBioMed
-mordred
-pybel
-scikit-learn
-scipy
-torch
-torchvision
-torch-geometric
-torch-scatter
 networkx
 requests
-beautifulsoup4
 tqdm
-PyYAML
-joblib
-openpyxl
-Jinja2
-click
-protobuf
