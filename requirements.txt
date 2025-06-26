@@ -6,6 +6,11 @@ matplotlib>=3.5.0
 plotly>=5.0.0
 Pillow>=9.0.0
 
+# IPython and Jupyter packages (needed for RDKit drawing)
+ipython>=7.30.0
+ipykernel>=6.0.0
+jupyter-client>=7.0.0
+
 # RDKit and chemistry packages
 rdkit>=2023.9.1
 py3Dmol>=2.0.0
