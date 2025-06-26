@@ -13,6 +13,7 @@ ipython==7.34.0
 # RDKit and basic chemistry packages
 rdkit-pypi==2022.9.5
 py3Dmol==2.1.0
+molvs==0.1.1
 
 # Machine learning (essential only)
 scikit-learn==1.0.2
