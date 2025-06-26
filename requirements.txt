@@ -13,3 +13,4 @@ molvs
 scikit-learn
 scipy
 ipython
+PyBioMed
