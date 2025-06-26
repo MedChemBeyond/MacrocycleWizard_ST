@@ -1,4 +1,4 @@
-# 第3阶段：修复 NumPy 版本冲突和添加缺失包
+# 修复安装顺序：先安装 PyTorch，再安装 torch-geometric 生态
 streamlit
 pandas
 numpy<2.0.0
@@ -14,7 +14,10 @@ scikit-learn
 scipy
 ipython
 PyBioMed
+
+# PyTorch 核心（必须先安装）
 torch
 torchvision
+
+# PyTorch Geometric 生态（依赖 torch）
 torch-geometric
-torch-scatter
