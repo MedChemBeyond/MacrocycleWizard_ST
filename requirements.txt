@@ -21,3 +21,6 @@ torchvision
 
 # PyTorch Geometric 生态（依赖 torch）
 torch-geometric
+
+# 尝试使用特定版本的 torch-scatter
+torch-scatter==2.1.1
