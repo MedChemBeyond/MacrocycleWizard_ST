@@ -1,4 +1,4 @@
-# 第2阶段：添加化学包和科学计算
+# 第3阶段：添加 PyTorch 和更多化学包
 streamlit
 pandas
 numpy
@@ -14,3 +14,5 @@ scikit-learn
 scipy
 ipython
 PyBioMed
+torch
+torchvision
