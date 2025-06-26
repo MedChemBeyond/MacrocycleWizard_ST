@@ -194,7 +194,6 @@ ujson==5.7.0
 url-normalize==1.4.3
 urllib3==1.26.19
 validators==0.20.0
-watchdog==3.0.0
 wcwidth @ file:///Users/ktietz/demo/mc3/conda-bld/wcwidth_1629357192024/work
 webencodings==0.5.1
 websocket-client==1.6.1
