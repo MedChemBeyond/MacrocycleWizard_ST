@@ -1,4 +1,4 @@
-# 最基本版本 - 先让应用运行起来
+# 第2阶段：添加化学包和科学计算
 streamlit
 pandas
 numpy
@@ -8,3 +8,8 @@ rdkit-pypi
 networkx
 requests
 tqdm
+py3Dmol
+molvs
+scikit-learn
+scipy
+ipython
