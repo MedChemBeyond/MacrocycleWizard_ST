@@ -10,14 +10,20 @@ Pillow==9.4.0
 # IPython (needed for RDKit)
 ipython==7.34.0
 
-# RDKit and basic chemistry packages
+# RDKit and chemistry packages
 rdkit-pypi==2022.9.5
 py3Dmol==2.1.0
 molvs==0.1.1
+PyBioMed==1.0
+mordred==1.2.0
+pybel==0.15.5
 
-# Machine learning (essential only)
+# Machine learning
 scikit-learn==1.0.2
 scipy==1.7.3
+
+# Network analysis
+networkx==2.6.3
 
 # Utility packages
 requests==2.31.0
@@ -25,7 +31,6 @@ beautifulsoup4==4.12.3
 tqdm==4.66.1
 PyYAML==6.0
 joblib==1.3.2
-networkx==2.6.3
 
 # File processing
 openpyxl==3.1.2
