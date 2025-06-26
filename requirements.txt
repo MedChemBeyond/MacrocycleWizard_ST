@@ -1,7 +1,7 @@
-# 第3阶段：添加 PyTorch 和更多化学包
+# 第3阶段：修复 NumPy 版本冲突和添加缺失包
 streamlit
 pandas
-numpy
+numpy<2.0.0
 matplotlib
 plotly
 rdkit-pypi
@@ -16,3 +16,5 @@ ipython
 PyBioMed
 torch
 torchvision
+torch-geometric
+torch-scatter
