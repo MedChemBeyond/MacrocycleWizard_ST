@@ -16,7 +16,7 @@ medchem_path = root_dir / "figures" / "MedChemBeyond.png"
 mc4dd_path = root_dir / "figures" / "mc4dd.jpg"
 dbmss_path = root_dir / "figures" / "dbmss.png"
 eu_logo_path = root_dir / "figures" / "eu-logo.jpg"
-scaffold_path = root_dir / "figures" / "scaffold.png"
+scaffold_path = root_dir / "figures" / "onion.tiff"
 
 
 st.markdown("""
@@ -24,9 +24,9 @@ st.markdown("""
 This **open-source** and **free** python based webserver allow users to calculate MolD for macrocyclic compounds(MC) in different aspect. 
 This webserver is aimed at helping users to identify and classify different kinds of macrocycle compounds. And it can also help for machine learning model data preparation for MC properties. 
 
-In order to describe a MC as comprehensive as possible, we purpose **135** MolDs,
-            including 130 numeric (Group A-I, within 🧮 MolD Calculator) and 5 script MolD (Group J, within 🏗️ Scaffold Analysis), respectively. 
-            The **135** MolDs are divided into **9** groups, most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f) and [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), 
+In order to describe a MC as comprehensive as possible, we purpose **134** MolDs,
+            including 129 numeric (Group A-I, within 🧮 MolD Calculator) and 5 script MolD (Group J, within 🧅 Macrocycle Onion), respectively. 
+            The **134** MolDs are divided into **9** groups, most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f) and [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), 
             including:
 
 - **Group A**: Basic Descriptors: Linpinski, Veber and Macrocycle Ring Size and Kier's Index
@@ -38,7 +38,7 @@ In order to describe a MC as comprehensive as possible, we purpose **135** MolDs
 - **Group G**: The RING interactions with the MC RINGs related molecular descriptors.
 - **Group H**: Topological and connectivity descriptors.
 - **Group I**: **Predicted** pKa related MolD, with the package [MolGpka](https://xundrug.cn/molgpka) by [Pan et al. (2020)](https://pubs.acs.org/doi/10.1021/acs.jcim.1c00075)
-- **Group J**: Script MolDs, mostly related to the SMILES structures about the scaffold. 
+- **Group J**: Script MolDs, macrocycle onion descriptors.
 
 **The details for each MolDs can be found below.**
 """)
@@ -68,7 +68,7 @@ st.markdown("""
 - `B09_Macrocycle_Fsp3`: Fraction of sp³ hybridized carbon atoms in the macrocycle
 - `B10_rComplxC`: Ring complexity index (carbon-based)
 
-### Group C: Overall Molecular Composition
+### Group C
 - `C01_heavy_atom_counts`: The number of Heavy atoms
 - `C02_C_count` to `C06_P_count`: Counts of specific atoms (C, N, O, S, P)
 - `C07_ring_count`: Total number of rings in the molecule
@@ -82,7 +82,7 @@ st.markdown("""
 - `C15_Degree_of_Unsaturation`: Number of rings plus double bonds in the molecule. (Details [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f))
 - `C16_Hydrophilic_index`: Measure of overall hydrophilicity (Details: [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093))
 
-### Group D: Substituent Descriptors
+### Group D
 - `D01_Num_Large_Substituents`: Number of substituents with ≥5 heavy atoms
 - `D02_Num_Small_Substituents`: Number of substituents with 2-4 heavy atoms
 - `D03_Normalised_Sub_HAs`: Ratio of substituent heavy atoms to total heavy atoms
@@ -95,20 +95,20 @@ st.markdown("""
 - `D15_Sub_RigidB`: Count of rigid bonds connecting ring to substituents
 - `D16` to `D20`: Statistical measures of gap sizes between substituted positions(max, min, mean, StdDev, CV)
 
-### Group E: Heteroatom Distribution
+### Group E
 - `E01` to `E10`: Normalized counts of specific heteroatoms (O, N, S, P, Se) in ring/total structure
 - `E11_Ring_Nitrogens_over_Oxygens`: Ratio of N to O atoms in the macrocycle ring
 - `E12` to `E27`: Ratios of specific heteroatoms in **substituents** and **peripheral** groups
 - `E28_rComplxHet`: Ring complexity index considering heteroatoms
 
-### Group F: Functional Group Counts
+### Group F
 - `F01_Num_Secondary_or_Tertiary_Amides` to `F20_Num_guanidines`: Count Most Common Functional Groups in Bioactive Molecules according to [Ertl et al.](https://pubs.acs.org/doi/10.1021/acs.jmedchem.0c00754)
   
 - `F22_PAINS_Count`: Count of Pan Assay Interference Compounds substructures ([PAINS](https://pubs.acs.org/doi/10.1021/jm901137j)).
 - `F23_Brenk_Count`: Count of [Brenk filter](https://chemistry-europe.onlinelibrary.wiley.com/doi/10.1002/cmdc.200700139)  matches(undesirable PK/toxicity substructures)
 - `F24_NIH_Count`: Count of [NIH filter](https://pubs.rsc.org/en/content/articlelanding/2015/ob/c4ob02287d) matches (reactive/excluded functional groups)
 
-### Group G: Ring Interaction Descriptors
+### Group G
 - `G01_Spiro_atom_Normalised`: Ratio of spiro atoms to ring size. We here by define Spiro atom as the shared **atom** for both the **Macrocycle ring** and **another ring**. i.e., These two ring linked with each other directly by **one** single ring.
   
 - `G02_Fused_bond_Normalised`: Ratio of fused bonds to ring size.We here by define Fused bonds as the shared **bond** for both the **Macrocycle ring** and **another ring**. i.e., These two ring linked with each other directly by **one** single bond (two neighbour atoms).
@@ -125,7 +125,7 @@ st.markdown("""
     - Amide bonds
     -  Double, triple and aromatic bonds
 
-### Group H: Topological MolD
+### Group H
 
 💡 **In this group of MolDs, we calculated the MolD by the package [PyBioMed](https://github.com/gadsbyfly/PyBioMed), the details can be found [here](https://www.researchgate.net/publication/235919348_manual_for_chemopy).**
 
@@ -137,6 +137,16 @@ st.markdown("""
 - `H11_Petitjean`: a shape measurement to describe if the molecular shape is a ring or acyclic.
 - `H12_Zagreb1` and `H13_Zagreb2`:  Describing Molecular connectivity: Zagreb index with order 1 (ZM1) - reflects the degree of branching of a molecule based on vertex degrees. Zagreb index with order 2 (ZM2) - takes into account the connectivity of adjacent atoms 
 
+ | Name of Descriptors | Usage |
+|---------------------|-------|
+| Weiner Index (Molecule and Ring) | To describe the molecular size |
+| Harary Number (Molecule and Ring) | To describe the atoms distance |
+| Balaban J (Molecule and Ring) | To differ different kinds of structure |
+| BertzCT (Molecule and Ring) | To describe the molecular complexity |
+| Xu Index (Molecule and Ring) | To describe the adjacency matrix and distance matrix |
+| Petitjean (Molecule) | To describe the molecular shape (ratio of ring atoms and side chain atoms) |
+| Zagreb 1 and 2 (Molecule) | To describe the molecular connectivity |
+                       
 
 ### Group I
 This group used the package [MolGpka](https://github.com/Xundrug/MolGpKa), published by [Pan et al., 2021](https://pubs.acs.org/doi/10.1021/acs.jcim.1c00075). Though the prediction model have already be trained, the GNN models requires a large computional source so this was calculated in a separated Jupyter Notebook on Google Colab.Not in the main Python script
@@ -145,6 +155,13 @@ This group used the package [MolGpka](https://github.com/Xundrug/MolGpKa), publi
 - `I03_most_acidic` and `I04_most_basic` : The pKa of the most acid/base centre. If the number of acid/base centre is 0, then return 14.
 
 ### Group J
+""")            
+st.info(
+    """
+    We introduce the **Macrocycle Onion** framework—a systematic approach that generates multiple sub-structure descriptors for macrocyclic compounds, enabling layer-by-layer structural analysis at varying molecular detail levels like peeling the onion.
+    """)
+st.markdown("""
+
 - `J01_ring_smiles` and `J02_peripheral_smiles_list`: Please check the definition of '**Ring**' and '**Peripheral**' on [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)
 - `J03_macrocycle_ring_smiles_nonstripped` : Macrocycle ring and the first substitutional fragment attached to the ring, regardless if it is a peripheral atom (HA = 1) or subsitution (HA >= 2).
 - `J04_Murcko_Scaffold_SMILES` and `J05_Generic_Murcko_Scaffold_SMILES`: The SMILES of Murcko Scaffold.

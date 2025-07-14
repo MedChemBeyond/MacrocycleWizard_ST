@@ -8,8 +8,8 @@ from PIL import Image
 import time
 import os
 #Page setup
-st.set_page_config(page_title='Scaffold Analysis', page_icon='🏗️', layout="wide", initial_sidebar_state="auto", menu_items=None)
-st.title("🏗️ Scaffold Analysis")
+st.set_page_config(page_title='Macrocycle Onion', page_icon='🧅', layout="wide", initial_sidebar_state="auto", menu_items=None)
+st.title("🧅 Macrocycle Onion")
 
 uploaded_file = st.session_state.get('uploaded_file', None)
 # Display dataframe preview

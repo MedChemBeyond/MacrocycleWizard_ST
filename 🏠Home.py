@@ -42,8 +42,8 @@ st.markdown("""
     It provides a user-friendly interface for generating and visualizing macrocycles based on your input.
     The functionality includes:
     - **🧮 Molecular Descriptor(MolD) Calculator**: You can calculate ~ 130 MolDs of a macrocyclic compounds.
-    - **🏗️ Scaffold Analysis**: You can analyze the scaffold of a macrocyclic compound, including macrocycle ring and Murcko scaffolds. You can also visualise the scaffold and its 2D structure.
-    - **🎨 PNG Creator**: You can create PNG images of the macrocyclic compounds.
+    - **🧅 Macrocycle Onion**: You can analyse the structure of a macrocyclic compound using *Macrocycle Onion* theroy we purposed.
+    - **🎨 Figure Creator**: You can create PNG or SVG images of the macrocyclic compounds.
     """)
 
 # Add file uploader to the main page
