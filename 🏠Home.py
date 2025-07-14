@@ -136,6 +136,7 @@ if uploaded_file is not None:
         if validation_passed:
             st.success(f"✅ File successfully uploaded and validated: {uploaded_file.name}")
             st.success("✅ All molecules are valid macrocycles!")
+            st.success("##### 🔔 Now please choose the function you want to use from the **sidebars** to the left")
             
             # Display dataframe preview
             st.subheader("Data Preview")
