@@ -207,12 +207,12 @@ with col2:
     with col2_1:
         if st.button("🔲 Select All"):
             st.session_state['selected_groups'] = list(GROUP_INFO.keys())
-            st.rerun()
+            st.experimental_rerun()
     
     with col2_2:
         if st.button("🔳 Clear All"):
             st.session_state['selected_groups'] = []
-            st.rerun()
+            st.experimental_rerun()
     
     # Update session state
     st.session_state['selected_groups'] = selected_groups
