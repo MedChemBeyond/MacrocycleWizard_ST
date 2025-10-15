@@ -41,7 +41,7 @@ st.markdown("""
     This web application is designed to assist you in the analysis of macrocyclic compounds. 
     It provides a user-friendly interface for generating and visualizing macrocycles based on your input.
     The functionality includes:
-    - **🧮 Molecular Descriptor(MolD) Calculator**: You can calculate ~ 130 MolDs of a macrocyclic compounds.
+    - **🧮 Molecular Descriptor(MolD) Calculator**: You can calculate ~ 150 MolDs of a macrocyclic compounds.
     - **🧅 Macrocycle Onion**: You can analyse the structure of a macrocyclic compound using *Macrocycle Onion* theroy we purposed.
     - **🎨 Figure Creator**: You can create PNG or SVG images of the macrocyclic compounds.
     """)

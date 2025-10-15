@@ -1,5 +1,4 @@
-"""Base.py"""
-
+"""MacrocycleWizard/Base.py"""
 import os
 import sys
 import glob
@@ -40,14 +39,6 @@ RDLogger.DisableLog('rdApp.*')
 def standardise(smiles):
     std_smiles = standardize_smiles(smiles)
     return standardize_smiles (smiles)
-
-## Import Test Data
-#sample_data = pd.read_csv('Test.csv',encoding='utf_8_sig')
-#sample_data['Standardise_SMILES'] = sample_data['SMILES'].apply(standardise)
-#smiles_list = sample_data['Standardise_SMILES']
-#mols = [Chem.MolFromSmiles(smi) for smi in tqdm(smiles_list)]
-#print("Calculation Start! Keep Clam and take a coffee☕️\n")
-#print('Standardising the compounds... Please Wait')
 
 # Auxiliary Functions
 
@@ -94,7 +85,6 @@ def _get_macrocycle_ring_mol_2(mol, strip=True):
 def _get_R_fragment_from_macrocycle(mol):
     R_fragments = []
     macrocycle_mol, macrocycle_atoms = _get_macrocycle_ring_mol_2(mol)
-    
     remaining_atoms = [a.GetIdx() for a in mol.GetAtoms() if a.GetIdx() not in macrocycle_atoms]
     
     if remaining_atoms:
@@ -215,7 +205,8 @@ def _get_macrocycle_bridge_rings_count(mol):
     return len(bridge_rings)
 
 def _get_chemically_relevant_rings(mol):
-    sssr = Chem.GetSymmSSSR(mol)
+    #sssr = Chem.GetSSSR(mol)
+    sssr = mol.GetRingInfo().AtomRings() 
     chem_rings = []
     covered_bonds = set()
     
