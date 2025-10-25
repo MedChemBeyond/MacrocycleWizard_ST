@@ -42,16 +42,17 @@ st.markdown("""
     It provides a user-friendly interface for generating and visualizing macrocycles based on your input.
     The functionality includes:
     - **🧮 Molecular Descriptor(MolD) Calculator**: You can calculate ~ 150 MolDs of a macrocyclic compounds.
-    - **🧅 Macrocycle Onion**: You can analyse the structure of a macrocyclic compound using *Macrocycle Onion* theroy we purposed.
-    - **🎨 Figure Creator**: You can create PNG or SVG images of the macrocyclic compounds.
+    - **🧅 Macrocycle Onion**: You can get the SMILES structures of a macrocyclic compound using [*Macrocycle Onion*](/About#macrocycle-onion) theroy we purposed.
+    - **🎨 Figure Creator**: You can create PNG or SVG images of the macrocyclic compounds and [*Macrocycle Onion*](/About#macrocycle-onion) sturctures.
     """)
 
 # Add file uploader to the main page
 st.header("Data Upload")
 
-uploaded_file = st.file_uploader("Upload CSV file with 'ID' and 'SMILES' columns", type=["csv"], key="file_uploader")
+uploaded_file = st.file_uploader("Upload CSV file with 'ID' and 'SMILES' columns, ⏬ download [test file](https://github.com/MedChemBeyond/MacrocycleWizard_ST/blob/bfde219c025d4b145364d9e976d79a1621468152/Test.csv) as template.", type=["csv"], key="file_uploader")
 st.markdown("""
-            ⚠️We suggest refreshing the page if you want to upload a new file.
+            ⚠️We suggest refreshing the page if you want to upload a new file.\n
+            ⚠️If your dataset is large (>10,000 rows), please try to split it into smaller files to ensure smooth processing or use the [python package](https://github.com/MedChemBeyond/MacrocycleWizard) instead.
             """)
 
 # Clear session state data when file is newly uploaded
@@ -102,14 +103,12 @@ if uploaded_file is not None:
                 try:
                     mol = Chem.MolFromSmiles(smiles)
                     if mol is None:
-                        invalid_smiles.append(f"{molecule_id} (invalid SMILES: {smiles})")
+                        invalid_smiles.append(f"The molecule id: 【{molecule_id}】  (invalid SMILES: {smiles})")
                         continue
                     
                     ring_size = _get_macrocycle_ring_size(mol)
-                    
                     if ring_size < 12:
-                        non_macrocycles.append(f"{molecule_id} (ring size: {ring_size})")
-                        
+                        non_macrocycles.append(f"The molecule id: 【{molecule_id}】  is not a macrocycle")
                 except Exception as e:
                     invalid_smiles.append(f"{molecule_id} (error: {str(e)})")
             
@@ -118,19 +117,17 @@ if uploaded_file is not None:
             # Report validation results
             if invalid_smiles:
                 validation_passed = False
-                error_messages.append(f"❌ Invalid SMILES found:")
-                for invalid in invalid_smiles[:5]:  # Show first 5
+                error_messages.append(f"❌ Found {len(invalid_smiles)} invalid SMILES:")
+                # Show ALL invalid SMILES
+                for invalid in invalid_smiles:
                     error_messages.append(f"   • {invalid}")
-                if len(invalid_smiles) > 5:
-                    error_messages.append(f"   • ... and {len(invalid_smiles) - 5} more")
             
             if non_macrocycles:
                 validation_passed = False
-                error_messages.append(f"❌ Non-macrocycles found (ring size < 12):")
-                for non_macro in non_macrocycles[:5]:  # Show first 5
+                error_messages.append(f"❌ Found {len(non_macrocycles)} non-macrocycles (ring size < 12):")
+                # Show ALL non-macrocycles
+                for non_macro in non_macrocycles:
                     error_messages.append(f"   • {non_macro}")
-                if len(non_macrocycles) > 5:
-                    error_messages.append(f"   • ... and {len(non_macrocycles) - 5} more")
         
         # Display results
         if validation_passed:
@@ -149,8 +146,42 @@ if uploaded_file is not None:
             
         else:
             #st.error("❌ Data validation failed!")
-            for error_msg in error_messages:
-                st.error(error_msg)
+            
+            # Display error messages in an expandable section for better readability
+            st.error("❌ Data validation failed!")
+            
+            # Count total errors
+            total_errors = len(invalid_smiles) + len(non_macrocycles) if validation_passed is False else 0
+            
+            # If there are many errors, use an expander for better UX
+            if len(error_messages) > 20:
+                with st.expander(f"📋 View all {total_errors} error(s) - Click to expand", expanded=False):
+                    for error_msg in error_messages:
+                        st.write(error_msg)
+                        
+                # Also provide a downloadable error report
+                if invalid_smiles or non_macrocycles:
+                    error_report = []
+                    if invalid_smiles:
+                        error_report.append("=== Invalid SMILES ===")
+                        error_report.extend(invalid_smiles)
+                        error_report.append("")
+                    if non_macrocycles:
+                        error_report.append("=== Non-macrocycles (ring size < 12) ===")
+                        error_report.extend(non_macrocycles)
+                    
+                    error_text = "\n".join(error_report)
+                    st.download_button(
+                        label="📥 Download Error Report",
+                        data=error_text,
+                        file_name="validation_errors.txt",
+                        mime="text/plain"
+                    )
+            else:
+                # For fewer errors, display directly
+                for error_msg in error_messages:
+                    st.error(error_msg)
+            
             st.warning("⚠️Please fix the issues above and upload a corrected file. Columns must include 'ID' and 'SMILES' and make sure all molecules are macrocycles (ring size ≥ 12).")
             
     except Exception as e:
@@ -163,31 +194,3 @@ st.markdown("""
             ---
            ###### 🇪🇺 This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916.
             """)
-
-
-
-#st.subheader('🎬 Guide Video')
-#YouTube, Bilibili = st.tabs(["Youtube", "Bilibili"])
-#col1, col2, col3 = st.columns([1, 3, 1])
-#
-#
-#
-#with col2:
-#    with YouTube:
-#        st.markdown("Example of how to use the Macrocycle Wizard")
-#
-#        # 使用HTML组件嵌入YouTube视频并控制大小
-#        youtube_html = """
-#        <iframe width="1080" height="600" src="https://www.youtube.com/embed/o-YBDTqX_ZU" 
-#        frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; 
-#        gyroscope; picture-in-picture" allowfullscreen></iframe>
-#        """
-#        st.components.v1.html(youtube_html, height=600)
-#
-#    with Bilibili:
-#        bilibili_html = """
-#        <iframe src="//player.bilibili.com/player.html?bvid=BV1Ks411r7pK&autoplay=0"
-#        scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"
-#        width="100%" height="600px"> </iframe>
-#        """
-#        st.components.v1.html(bilibili_html, height=600)

@@ -7,6 +7,7 @@ import zipfile
 import io
 import streamlit.components.v1 as components
 from MacrocycleWizard.CreateFig.FigGenerator import MoleculeVisualizer
+from MacrocycleWizard.Onion.Onion import OnionAnalyzer
 
 # Page setup
 st.set_page_config(
@@ -67,223 +68,327 @@ if 'SMILES' not in df.columns:
 
 st.success("✅ SMILES column found in the data.")
 
-# Image Creation Settings
-st.header("⚙️ Image Creation Settings")
 
-# Basic Settings
-st.subheader("Basic Settings")
-col1, col2, col3 = st.columns(3)
+tab1, tab2 = st.tabs(["🏭 Batch Figure Creation", "🧅 Single Molecule Onion Visualisation"])
+with tab1: 
+    # Image Creation Settings
+    st.header("⚙️ Image Creation Settings")
 
-with col1:
-    output_format = st.selectbox(
-        "Output format:",
-        options=["PNG", "SVG", "Both (PNG + SVG)"],
-        index=0,
-        help="Choose the image format for molecular structures"
-    )
 
-with col2:
-    id_options = ['Default (Molecule_N)'] + list(df.columns)
-    id_column = st.selectbox(
-        "Molecule ID column:",
-        options=id_options,
-        help="Select a column to use as molecule identifier"
-    )
 
-with col3:
-    default_dir_name = f"molecule_images_{output_format.lower().replace(' ', '_').replace('(', '').replace(')', '').replace('+', 'and')}"
-    output_dir_name = st.text_input(
-        "Output folder name:", 
-        value=default_dir_name,
-        help="Name of the folder containing generated images"
-    )
+    # Basic Settings
+    st.subheader("Basic Settings")
+    col1, col2, col3 = st.columns(3)
 
-# Advanced Settings (expandable)
-with st.expander("🔧 Advanced Settings", expanded=False):
-    col4, col5, col6 = st.columns(3)
-    
-    with col4:
-        highlight_ring = st.checkbox(
-            "Highlight macrocycle ring",
-            value=False,
-            help="Highlight the macrocycle ring structure in red/pink"
+    with col1:
+        output_format = st.selectbox(
+            "Output format:",
+            options=["PNG", "SVG", "Both (PNG + SVG)"],
+            index=0,
+            help="Choose the image format for molecular structures"
         )
-    
-    with col5:
-        img_width = st.number_input(
-            "Image width (px):",
-            min_value=200,
-            max_value=2000,
-            value=600,
-            step=50,
-            help="Width of generated images in pixels"
+
+    with col2:
+        id_options = ['Default (Molecule_N)'] + list(df.columns)
+        id_column = st.selectbox(
+            "Molecule Names in Figures:",
+            options=id_options,
+            help="Select a column to use as molecule identifier"
         )
-    
-    with col6:
-        img_height = st.number_input(
-            "Image height (px):",
-            min_value=200,
-            max_value=2000,
-            value=600,
-            step=50,
-            help="Height of generated images in pixels"
+
+    with col3:
+        default_dir_name = f"molecule_images_{output_format.lower().replace(' ', '_').replace('(', '').replace(')', '').replace('+', 'and')}"
+        output_dir_name = st.text_input(
+            "Output folder name:", 
+            value=default_dir_name,
+            help="Name of the folder containing generated images"
         )
-    
-    legend_font_size = st.slider(
-        "Legend font size:",
-        min_value=10,
-        max_value=50,
-        value=24,
-        step=2,
-        help="Font size for molecule ID labels"
+
+    # Advanced Settings (expandable)
+    with st.expander("🔧 Advanced Settings", expanded=False):
+        col4, col5, col6 = st.columns(3)
+
+        with col4:
+            highlight_ring = st.checkbox(
+                "Highlight macrocycle ring",
+                value=False,
+                help="Highlight the macrocycle ring structure in red/pink"
+            )
+
+        with col5:
+            img_width = st.number_input(
+                "Image width (px):",
+                min_value=200,
+                max_value=2000,
+                value=600,
+                step=50,
+                help="Width of generated images in pixels"
+            )
+
+        with col6:
+            img_height = st.number_input(
+                "Image height (px):",
+                min_value=200,
+                max_value=2000,
+                value=600,
+                step=50,
+                help="Height of generated images in pixels"
+            )
+
+        legend_font_size = st.slider(
+            "Legend font size:",
+            min_value=10,
+            max_value=50,
+            value=24,
+            step=2,
+            help="Font size for molecule ID labels"
+        )
+
+    # Generate button
+    st.markdown("---")
+    generate_button = st.button(
+        f"🚀 Generate {output_format} Images",
+        type="primary"
     )
 
-# Generate button
-st.markdown("---")
-generate_button = st.button(
-    f"🚀 Generate {output_format} Images",
-    type="primary"
-)
+    if generate_button:
+        with st.spinner(f"⏳ Generating {output_format} images..."):
+            try:
+                # Extract SMILES list
+                smiles_list = df['SMILES'].tolist()
 
-if generate_button:
-    with st.spinner(f"⏳ Generating {output_format} images..."):
-        try:
-            # Extract SMILES list
-            smiles_list = df['SMILES'].tolist()
-            
-            # Determine molecule IDs
-            mol_ids = None
-            if id_column != 'Default (Molecule_N)':
-                mol_ids = df[id_column].astype(str).tolist()
-            
-            # Create a temporary directory for the images
-            with tempfile.TemporaryDirectory() as temp_dir:
-                output_dir = os.path.join(temp_dir, output_dir_name)
-                
-                # Initialize MoleculeVisualizer
-                visualizer = MoleculeVisualizer(smiles_list)
-                
-                # Generate images based on selected format
-                img_size = (img_width, img_height)
-                
-                if output_format == "PNG":
-                    visualizer.generate_png(
-                        mol_ids=mol_ids,
-                        output_dir=output_dir,
-                        highlight_ring=highlight_ring,
-                        img_size=img_size,
-                        legend_font_size=legend_font_size
-                    )
-                    file_extension = "png"
-                    
-                elif output_format == "SVG":
-                    visualizer.generate_svg(
-                        mol_ids=mol_ids,
-                        output_dir=output_dir,
-                        highlight_ring=highlight_ring,
-                        img_size=img_size,
-                        legend_font_size=legend_font_size
-                    )
-                    file_extension = "svg"
-                    
-                else:  # Both
-                    visualizer.generate_both(
-                        mol_ids=mol_ids,
-                        output_dir=output_dir,
-                        highlight_ring=highlight_ring,
-                        img_size=img_size,
-                        legend_font_size=legend_font_size
-                    )
-                    file_extension = None  # Will handle both formats
-                
-                # Count created files
-                if file_extension:
-                    created_files = [f for f in os.listdir(output_dir) if f.endswith(f'.{file_extension}')]
-                else:
-                    created_files = [f for f in os.listdir(output_dir) if f.endswith('.png') or f.endswith('.svg')]
-                
-                if created_files:
-                    st.success(f"✅ Successfully created {len(created_files)} image(s)!")
-                    
-                    # Create download section
-                    st.markdown("---")
-                    st.subheader("📥 Download Images")
-                    
-                    if output_format == "Both (PNG + SVG)":
-                        # Create separate zip files for PNG and SVG
-                        col_download1, col_download2 = st.columns(2)
-                        
-                        with col_download1:
-                            png_files = [f for f in os.listdir(output_dir) if f.endswith('.png')]
-                            if png_files:
-                                zip_buffer_png = create_zip_from_dir(output_dir, "png")
-                                st.download_button(
-                                    label=f"📦 Download PNG Images ({len(png_files)} files)",
-                                    data=zip_buffer_png,
-                                    file_name=f"{output_dir_name}_png.zip",
-                                    mime="application/zip"
-                                )
-                        
-                        with col_download2:
-                            svg_files = [f for f in os.listdir(output_dir) if f.endswith('.svg')]
-                            if svg_files:
-                                zip_buffer_svg = create_zip_from_dir(output_dir, "svg")
-                                st.download_button(
-                                    label=f"📦 Download SVG Images ({len(svg_files)} files)",
-                                    data=zip_buffer_svg,
-                                    file_name=f"{output_dir_name}_svg.zip",
-                                    mime="application/zip"
-                                )
-                    else:
-                        # Single format download
-                        zip_buffer = create_zip_from_dir(output_dir, file_extension)
-                        st.download_button(
-                            label=f"📦 Download {output_format} Images as ZIP ({len(created_files)} files)",
-                            data=zip_buffer,
-                            file_name=f"{output_dir_name}.zip",
-                            mime="application/zip"
-                        )
-                    
-                    # Display example images
-                    st.markdown("---")
-                    st.subheader("🖼️ Example Images")
-                    
-                    # Filter examples by format
+                # Determine molecule IDs
+                mol_ids = None
+                if id_column != 'Default (Molecule_N)':
+                    mol_ids = df[id_column].astype(str).tolist()
+
+                # Create a temporary directory for the images
+                with tempfile.TemporaryDirectory() as temp_dir:
+                    output_dir = os.path.join(temp_dir, output_dir_name)
+
+                    # Initialize MoleculeVisualizer
+                    visualizer = MoleculeVisualizer(smiles_list)
+
+                    # Generate images based on selected format
+                    img_size = (img_width, img_height)
+
                     if output_format == "PNG":
-                        example_files = [f for f in created_files if f.endswith('.png')][:3]
+                        visualizer.generate_png(
+                            mol_ids=mol_ids,
+                            output_dir=output_dir,
+                            highlight_ring=highlight_ring,
+                            img_size=img_size,
+                            legend_font_size=legend_font_size
+                        )
+                        file_extension = "png"
+
                     elif output_format == "SVG":
-                        example_files = [f for f in created_files if f.endswith('.svg')][:3]
+                        visualizer.generate_svg(
+                            mol_ids=mol_ids,
+                            output_dir=output_dir,
+                            highlight_ring=highlight_ring,
+                            img_size=img_size,
+                            legend_font_size=legend_font_size
+                        )
+                        file_extension = "svg"
+
+                    else:  # Both
+                        visualizer.generate_both(
+                            mol_ids=mol_ids,
+                            output_dir=output_dir,
+                            highlight_ring=highlight_ring,
+                            img_size=img_size,
+                            legend_font_size=legend_font_size
+                        )
+                        file_extension = None  # Will handle both formats
+
+                    # Count created files
+                    if file_extension:
+                        created_files = [f for f in os.listdir(output_dir) if f.endswith(f'.{file_extension}')]
                     else:
-                        # Show PNG examples for "Both" option
-                        example_files = [f for f in created_files if f.endswith('.png')][:3]
-                    
-                    if example_files:
-                        cols = st.columns(min(len(example_files), 3))
+                        created_files = [f for f in os.listdir(output_dir) if f.endswith('.png') or f.endswith('.svg')]
+
+                    if created_files:
+                        st.success(f"✅ Successfully created {len(created_files)} image(s)!")
+
+                        # Create download section
+                        st.markdown("---")
+                        st.subheader("📥 Download Images")
+
+                        if output_format == "Both (PNG + SVG)":
+                            # Create separate zip files for PNG and SVG
+                            col_download1, col_download2 = st.columns(2)
+
+                            with col_download1:
+                                png_files = [f for f in os.listdir(output_dir) if f.endswith('.png')]
+                                if png_files:
+                                    zip_buffer_png = create_zip_from_dir(output_dir, "png")
+                                    st.download_button(
+                                        label=f"📦 Download PNG Images ({len(png_files)} files)",
+                                        data=zip_buffer_png,
+                                        file_name=f"{output_dir_name}_png.zip",
+                                        mime="application/zip"
+                                    )
+
+                            with col_download2:
+                                svg_files = [f for f in os.listdir(output_dir) if f.endswith('.svg')]
+                                if svg_files:
+                                    zip_buffer_svg = create_zip_from_dir(output_dir, "svg")
+                                    st.download_button(
+                                        label=f"📦 Download SVG Images ({len(svg_files)} files)",
+                                        data=zip_buffer_svg,
+                                        file_name=f"{output_dir_name}_svg.zip",
+                                        mime="application/zip"
+                                    )
+                        else:
+                            # Single format download
+                            zip_buffer = create_zip_from_dir(output_dir, file_extension)
+                            st.download_button(
+                                label=f"📦 Download {output_format} Images as ZIP ({len(created_files)} files)",
+                                data=zip_buffer,
+                                file_name=f"{output_dir_name}.zip",
+                                mime="application/zip"
+                            )
+
+                        # Display example images
+                        st.markdown("---")
+                        st.subheader("🖼️ Example Images")
+
+                        # Filter examples by format
+                        if output_format == "PNG":
+                            example_files = [f for f in created_files if f.endswith('.png')][:3]
+                        elif output_format == "SVG":
+                            example_files = [f for f in created_files if f.endswith('.svg')][:3]
+                        else:
+                            # Show PNG examples for "Both" option
+                            example_files = [f for f in created_files if f.endswith('.png')][:3]
+
+                        if example_files:
+                            cols = st.columns(min(len(example_files), 3))
+
+                            for i, col in enumerate(cols):
+                                if i < len(example_files):
+                                    with col:
+                                        image_path = os.path.join(output_dir, example_files[i])
+
+                                        if example_files[i].endswith('.png'):
+                                            st.image(image_path, caption=example_files[i])
+                                        else:  # SVG
+                                            with open(image_path, 'r') as f:
+                                                svg_content = f.read()
+                                            st.markdown(f"**{example_files[i]}**")
+                                            html_content = f"""
+                                            <div style="display: flex; justify-content: center; align-items: center; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                                {svg_content}
+                                            </div>
+                                            """
+                                            components.html(html_content, height=img_height + 50)
+
+                    else:
+                        st.error(f"❌ No images were created. Please check your SMILES data.")
+
+            except Exception as e:
+                st.error(f"❌ An error occurred during image generation: {str(e)}")
+                st.exception(e)
+
+with tab2:
+    st.subheader("Single Molecule onion Visualisation")
+    st.write("Enter a SMILES string and click 'Visualise onions' to see different onion representations.")
+    st.markdown("""
+<p>Example SMILES: '<b>[H][C@@]12[C@@H](C)C(=O)[C@H](C)C[C@@](C)(OC)[C@H](O[C@@H]3O[C@H](C)C[C@@H]([C@H]3O)N(C)C)[C@@H](C)C(=O)[C@@H](C)C(=O)O[C@H](CC)[C@@]1(C)OC(=O)N2CCCCN1C=NC(=C1)C1=CC=CN=C1</b>' (Telithromycin)</p>
+""", unsafe_allow_html=True)
+    
+    # Input for SMILES
+    smiles_input = st.text_input("SMILES", placeholder="Enter SMILES representation of a molecule")
+    
+    # Add checkbox for highlighting ring
+    #highlight_ring = st.checkbox("Highlight Macrocycle Ring", value=True, key="highlight_checkbox")
+    
+    # Add button to trigger analysis with a unique key
+    if st.button("Visualise onions", key="visualize_button"):
+        if smiles_input:
+            try:
+                # Create a temporary directory for images
+                import tempfile
+                temp_dir = tempfile.mkdtemp()
+                
+                # Analyze the onion
+                with st.spinner("Analyzing molecule structure..."):
+                    onion_analyzer = OnionAnalyzer([smiles_input])
+                    onion_results = onion_analyzer.get_all_onion_layers()
+
+                # Show results
+                st.success("Onion Analysis completed successfully.")
+                
+                # Show all onion types in columns
+                onion_types = [
+                    ("Original Molecule", smiles_input, False),  # Don't highlight original
+                    ("Macrocycle Ring", onion_results["Macrocycle_Ring_SMILES"][0], True),  # Highlight ring
+                    ("Peripheral Structure", onion_results["Macrocycle_Peripheral_SMILES"][0], False),
+                    ("Ring (Non-stripped)", onion_results["Macrocycle_Ring_SMILES_Nonstripped"][0], True),
+                ]
+                
+                # Create tabs for different onions
+                onion_tabs = st.tabs([s[0] for s in onion_types])
+                
+                # Process each onion type
+                for i, (tab, (name, smiles, should_highlight)) in enumerate(zip(onion_tabs, onion_types)):
+                    with tab:
+                        st.write(f"**{name}:**")
+                        st.text(smiles)
                         
-                        for i, col in enumerate(cols):
-                            if i < len(example_files):
-                                with col:
-                                    image_path = os.path.join(output_dir, example_files[i])
-                                    
-                                    if example_files[i].endswith('.png'):
-                                        st.image(image_path, caption=example_files[i])
-                                    else:  # SVG
-                                        with open(image_path, 'r') as f:
-                                            svg_content = f.read()
-                                        st.markdown(f"**{example_files[i]}**")
-                                        html_content = f"""
-                                        <div style="display: flex; justify-content: center; align-items: center; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
-                                            {svg_content}
-                                        </div>
-                                        """
-                                        components.html(html_content, height=img_height + 50)
+                        if smiles:
+                            # Generate image
+                            try:
+                                mol_id = f"onion_{i}"
+                                
+
+                                visualizer = MoleculeVisualizer([smiles])
+                                
+                                
+                                #do_highlight = highlight_ring and should_highlight
+                        
+                                visualizer.generate_png(
+                                    mol_ids=[mol_id],
+                                    output_dir=temp_dir,
+                                    highlight_ring=True,
+                                    img_size=(600, 600),
+                                    legend_font_size=20
+                                )
+                                
+                                img_path = os.path.join(temp_dir, f"{mol_id}.png")
+                                
+                                # Display image
+                                if os.path.exists(img_path):
+                                    st.image(img_path, caption=name, width=600)
+                                else:
+                                    st.warning("Could not generate image for this onion type.")
+                            except Exception as e:
+                                st.error(f"Error generating image: {str(e)}")
+                                import traceback
+                                st.code(traceback.format_exc())
+                        else:
+                            st.info("No structure available for this onion type.")
+                
+                # Display the full DataFrame of SMILES
+                with st.expander("Show all SMILES"):
+                    st.dataframe(onion_results)
                     
-                else:
-                    st.error(f"❌ No images were created. Please check your SMILES data.")
-                    
-        except Exception as e:
-            st.error(f"❌ An error occurred during image generation: {str(e)}")
-            st.exception(e)
+                # Allow download of results
+                st.download_button(
+                    label="Download Results",
+                    data=onion_results.to_csv(index=False),
+                    file_name="single_molecule_onion_analysis.csv",
+                    mime="text/csv"
+                )
+                
+            except Exception as e:
+                st.error(f"Error analyzing molecule: {str(e)}")
+                st.info("Please check that the SMILES string is valid.")
+                import traceback
+                st.code(traceback.format_exc())
+        else:
+            st.warning("Please enter a SMILES string first.")
 
 # Footer
 st.markdown("---")

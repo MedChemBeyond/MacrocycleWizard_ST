@@ -157,8 +157,8 @@ class OnionAnalyzer(MacrocycleCalculator):
         ring_smiles = self.get_macrocycle_ring_smiles()
         peripheral_smiles = self.get_macrocycle_peripheral_smiles()
         ring_smiles_nonstripped = self.get_macrocycle_ring_smiles_nonstripped()
-        murcko_scaffolds = self.get_murcko_scaffold_smiles()
-        generic_scaffolds = self.get_generic_murcko_scaffold_smiles()
+        #murcko_scaffolds = self.get_murcko_scaffold_smiles()
+        #generic_scaffolds = self.get_generic_murcko_scaffold_smiles()
         
         # Create DataFrame with original SMILES and all onion layers
         onion_df = pd.DataFrame({
@@ -166,8 +166,8 @@ class OnionAnalyzer(MacrocycleCalculator):
             'Macrocycle_Ring_SMILES': ring_smiles,
             'Macrocycle_Peripheral_SMILES': peripheral_smiles,
             'Macrocycle_Ring_SMILES_Nonstripped': ring_smiles_nonstripped,
-            'Murcko_Scaffold_SMILES': murcko_scaffolds,
-            'Generic_Murcko_Scaffold_SMILES': generic_scaffolds
+            #'Murcko_Scaffold_SMILES': murcko_scaffolds,
+            #'Generic_Murcko_Scaffold_SMILES': generic_scaffolds
         })
         
         return onion_df

@@ -153,6 +153,16 @@ GROUP_INFO = {
     }
 }
 
+# Function to get color for group based on category
+def get_group_color(category):
+    """Return color code based on category"""
+    if category == 'Basic':
+        return '#0066CC'  # Blue
+    elif category == 'Macrocycle Specific':
+        return '#00AA00'  # Green
+    else:  # General
+        return '#888888'  # Grey
+
 def calculate_selected_groups(df, selected_groups):
     """Calculate descriptors for selected groups"""
     if 'SMILES' not in df.columns:
@@ -188,20 +198,16 @@ def calculate_selected_groups(df, selected_groups):
         
         # Combine all results
         if len(results) == 1:
-            combined_results = list(results.values())[0]
+            final_result = list(results.values())[0]
         else:
-            combined_results = pd.concat(list(results.values()), axis=1)
+            final_result = pd.concat(list(results.values()), axis=1)
         
-        progress_bar.progress(1.0)
-        status_text.text("Calculations complete!")
-        time.sleep(0.5)
-        status_text.empty()
         progress_bar.empty()
-        
-        return combined_results
-        
+        status_text.empty()
+        return final_result
+    
     except Exception as e:
-        st.error(f"Error in calculation: {str(e)}")
+        st.error(f"An error occurred during calculation: {str(e)}")
         return None
 
 # Check if data is loaded
@@ -224,11 +230,12 @@ st.markdown("---")
 st.subheader("📋 Select Descriptor Groups to Calculate")
 
 # Create tabs for different categories
-tab1, tab2, tab3, tab4 = st.tabs(["📊 All Groups", "🔷 Basic", "🔶 Macrocycle Specific", "🔸 General"])
+tab1, tab2, tab3, tab4 = st.tabs(["📊 All Groups", "🟦 Basic", "🟩 Macrocycle Specific", "⬜️General"])
 
-# Use session state to remember selections
+# Initialize session state with default selection A-G
 if 'selected_groups' not in st.session_state:
-    st.session_state['selected_groups'] = []
+    # Default selection: Group A through Group G
+    st.session_state['selected_groups'] = ['Group A', 'Group B', 'Group C', 'Group D', 'Group E', 'Group F', 'Group G']
 
 # Use a set to avoid duplicates, then convert to list
 selected_groups_set = set()
@@ -240,15 +247,17 @@ with tab1:
     with col1:
         if st.button("🔲 Select All Groups", key="select_all_main"):
             st.session_state['selected_groups'] = list(GROUP_INFO.keys())
-            st.experimental_rerun()
+            st.rerun()
     
     with col2:
         if st.button("🔳 Clear All Selections", key="clear_all_main"):
             st.session_state['selected_groups'] = []
-            st.experimental_rerun()
+            st.rerun()
     
     for group_name, group_info in GROUP_INFO.items():
         checkbox_key = f"checkbox_all_{group_name}"
+        color = get_group_color(group_info['category'])
+        
         is_selected = st.checkbox(
             f"**{group_name}** ({group_info['descriptor_count']} descriptors): {group_info['name']}", 
             key=checkbox_key,
@@ -257,7 +266,8 @@ with tab1:
         
         if is_selected:
             selected_groups_set.add(group_name)
-            st.caption(f"📝 {group_info['description']}")
+            # Display description with color coding
+            st.markdown(f"<p style='color: {color}; margin-left: 20px;'>📝 {group_info['description']}</p>", unsafe_allow_html=True)
             with st.expander(f"ℹ️ Details about {group_name}"):
                 st.write(group_info['details'])
 
@@ -266,6 +276,8 @@ with tab2:
     for group_name, group_info in GROUP_INFO.items():
         if group_info['category'] == 'Basic':
             checkbox_key = f"checkbox_basic_{group_name}"
+            color = get_group_color(group_info['category'])
+            
             is_selected = st.checkbox(
                 f"**{group_name}** ({group_info['descriptor_count']} descriptors): {group_info['name']}", 
                 key=checkbox_key,
@@ -274,7 +286,7 @@ with tab2:
             
             if is_selected:
                 selected_groups_set.add(group_name)
-                st.caption(f"📝 {group_info['description']}")
+                st.markdown(f"<p style='color: {color}; margin-left: 20px;'>📝 {group_info['description']}</p>", unsafe_allow_html=True)
                 with st.expander(f"ℹ️ Details"):
                     st.write(group_info['details'])
 
@@ -283,6 +295,8 @@ with tab3:
     for group_name, group_info in GROUP_INFO.items():
         if group_info['category'] == 'Macrocycle Specific':
             checkbox_key = f"checkbox_specific_{group_name}"
+            color = get_group_color(group_info['category'])
+            
             is_selected = st.checkbox(
                 f"**{group_name}** ({group_info['descriptor_count']} descriptors): {group_info['name']}", 
                 key=checkbox_key,
@@ -291,7 +305,7 @@ with tab3:
             
             if is_selected:
                 selected_groups_set.add(group_name)
-                st.caption(f"📝 {group_info['description']}")
+                st.markdown(f"<p style='color: {color}; margin-left: 20px;'>📝 {group_info['description']}</p>", unsafe_allow_html=True)
                 with st.expander(f"ℹ️ Details"):
                     st.write(group_info['details'])
 
@@ -300,6 +314,8 @@ with tab4:
     for group_name, group_info in GROUP_INFO.items():
         if group_info['category'] == 'General':
             checkbox_key = f"checkbox_general_{group_name}"
+            color = get_group_color(group_info['category'])
+            
             is_selected = st.checkbox(
                 f"**{group_name}** ({group_info['descriptor_count']} descriptors): {group_info['name']}", 
                 key=checkbox_key,
@@ -308,7 +324,7 @@ with tab4:
             
             if is_selected:
                 selected_groups_set.add(group_name)
-                st.caption(f"📝 {group_info['description']}")
+                st.markdown(f"<p style='color: {color}; margin-left: 20px;'>📝 {group_info['description']}</p>", unsafe_allow_html=True)
                 with st.expander(f"ℹ️ Details"):
                     st.write(group_info['details'])
 
@@ -325,7 +341,8 @@ if selected_groups:
     st.info(f"📊 **Selected:** {len(selected_groups)} group(s) with {total_descriptors} descriptors total")
     st.write("**Selected groups:**")
     for group in selected_groups:
-        st.write(f"- {group}: {GROUP_INFO[group]['name']} ({GROUP_INFO[group]['descriptor_count']} descriptors)")
+        color = get_group_color(GROUP_INFO[group]['category'])
+        st.markdown(f"<p style='color: {color};'>• {group}: {GROUP_INFO[group]['name']} ({GROUP_INFO[group]['descriptor_count']} descriptors)</p>", unsafe_allow_html=True)
 else:
     st.info("🔍 No groups selected")
 
@@ -365,7 +382,8 @@ if selected_groups:
                 # Breakdown by group
                 with st.expander("📊 Descriptor Breakdown by Group"):
                     for group in selected_groups:
-                        st.write(f"**{group}**: {GROUP_INFO[group]['descriptor_count']} descriptors - {GROUP_INFO[group]['name']}")
+                        color = get_group_color(GROUP_INFO[group]['category'])
+                        st.markdown(f"<p style='color: {color};'><b>{group}</b>: {GROUP_INFO[group]['descriptor_count']} descriptors - {GROUP_INFO[group]['name']}</p>", unsafe_allow_html=True)
                 
                 # Download button
                 filename = f"mold_results_{uploaded_file.name}" if uploaded_file else "mold_results.csv"

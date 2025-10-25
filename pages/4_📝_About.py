@@ -16,7 +16,7 @@ medchem_path = root_dir / "figures" / "MedChemBeyond.png"
 mc4dd_path = root_dir / "figures" / "mc4dd.jpg"
 dbmss_path = root_dir / "figures" / "dbmss.png"
 eu_logo_path = root_dir / "figures" / "eu-logo.jpg"
-scaffold_path = root_dir / "figures" / "onion.tiff"
+onion_path = root_dir / "figures" / "onion.png"
 
 
 st.markdown("""
@@ -187,14 +187,17 @@ st.info(
     """
     We introduce the **Macrocycle Onion** framework—a systematic approach that generates multiple sub-structure descriptors for macrocyclic compounds, enabling layer-by-layer structural analysis at varying molecular detail levels like peeling the onion.
     """)
+
+if onion_path.exists():
+    st.image(str(onion_path))
+else:
+    st.error("Onion.png")
+
 st.markdown("""
 
 - `Macrocycle_Ring_SMILES` and `Macrocycle_Peripheral_SMILES`: Please check the definition of '**Ring**' and '**Peripheral**' on [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)
 - `Macrocycle_Ring_SMILES_Nonstripped`: Macrocycle ring and the first substitutional fragment attached to the ring, regardless if it is a peripheral atom (HA = 1) or substitution (HA >= 2)
 
-Besides the three **Macrocycle Onion** layers, we also provide:
-
-- `Murcko_Scaffold_SMILES` and `Generic_Murcko_Scaffold_SMILES`: The SMILES of Murcko Scaffold
 """)
 
 #if scaffold_path.exists():
