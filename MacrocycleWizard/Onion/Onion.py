@@ -79,7 +79,7 @@ class OnionAnalyzer(MacrocycleCalculator):
             if peripheral_atoms:
                 atoms_to_use = list(peripheral_atoms.union(atoms_ring))
                 try:
-                    peripheral_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=atoms_to_use)
+                    peripheral_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=atoms_to_use,kekuleSmiles=True)
                     peripheral_smiles_list.append(peripheral_smiles)
                 except:
                     # Fallback to ring SMILES if error occurs
