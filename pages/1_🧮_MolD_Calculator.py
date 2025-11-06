@@ -247,12 +247,12 @@ with tab1:
     with col1:
         if st.button("🔲 Select All Groups", key="select_all_main"):
             st.session_state['selected_groups'] = list(GROUP_INFO.keys())
-            st.rerun()
+            st.experimental_rerun()
     
     with col2:
         if st.button("🔳 Clear All Selections", key="clear_all_main"):
             st.session_state['selected_groups'] = []
-            st.rerun()
+            st.experimental_rerun()
     
     for group_name, group_info in GROUP_INFO.items():
         checkbox_key = f"checkbox_all_{group_name}"
