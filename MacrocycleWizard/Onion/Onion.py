@@ -37,59 +37,56 @@ class OnionAnalyzer(MacrocycleCalculator):
         return ring_smiles
     
     def get_macrocycle_peripheral_smiles(self):
-        """
-        Macrocycle Peripheral SMILES
-        
-        Extract the peripheral structure SMILES including side chains
-        and small rings attached to the macrocycle.
-        """
-        def get_single_ring_smiles(mol_index):
-            """Helper function to compute single molecule ring SMILES"""
+        """Macrocycle Peripheral SMILES (Skeleton only) without stereochemistry."""
+        def fallback_ring_smiles(mol_index):
             if hasattr(self, 'ring_mol_stripped') and mol_index < len(self.ring_mol_stripped):
-                return Chem.MolToSmiles(self.ring_mol_stripped[mol_index])
+                return Chem.MolToSmiles(
+                    self.ring_mol_stripped[mol_index], isomericSmiles=False
+                )
             return ""
-        
+    
         peripheral_smiles_list = []
         for i, mol in enumerate(tqdm(self.mols)):
-            ri = mol.GetRingInfo()
+            temp_mol = Chem.Mol(mol)
+            Chem.RemoveStereochemistry(temp_mol)
+            
+            ri = temp_mol.GetRingInfo()
+            if not ri.AtomRings():
+                peripheral_smiles_list.append(fallback_ring_smiles(i))
+                continue
+                
             atoms_ring = set(max(ri.AtomRings(), key=len))
             peripheral_atoms = set()
-            
-            # Find peripheral atoms connected to the macrocycle
-            for ring_atom_idx in atoms_ring:
-                ring_atom = mol.GetAtomWithIdx(ring_atom_idx)
-                for neighbor in ring_atom.GetNeighbors():
-                    neighbor_idx = neighbor.GetIdx()
-                    if neighbor_idx not in atoms_ring and neighbor.GetSymbol() != 'H':
-                        if neighbor.IsInRing():
-                            # Include small rings connected to macrocycle
-                            for ring in ri.AtomRings():
-                                if neighbor_idx in ring:
-                                    if len(ring) <= 3:
-                                        connection_points = sum(1 for atom_idx in ring if any(
-                                            neigh.GetIdx() in atoms_ring 
-                                            for neigh in mol.GetAtomWithIdx(atom_idx).GetNeighbors()
-                                        ))
-                                        if connection_points >= 1:
-                                            peripheral_atoms.update(ring)
-                        else:
-                            peripheral_atoms.add(neighbor_idx)
-            
-            # Generate SMILES for peripheral structure
-            if peripheral_atoms:
-                atoms_to_use = list(peripheral_atoms.union(atoms_ring))
-                try:
-                    peripheral_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=atoms_to_use,kekuleSmiles=True)
-                    peripheral_smiles_list.append(peripheral_smiles)
-                except:
-                    # Fallback to ring SMILES if error occurs
-                    peripheral_smiles_list.append(get_single_ring_smiles(i))
-            else:
-                # No peripheral atoms found, use ring SMILES
-                peripheral_smiles_list.append(get_single_ring_smiles(i))
-                
-        return peripheral_smiles_list
     
+            for ring_atom_idx in atoms_ring:
+                ring_atom = temp_mol.GetAtomWithIdx(ring_atom_idx)
+                for neighbor in ring_atom.GetNeighbors():
+                    ni = neighbor.GetIdx()
+                    if ni in atoms_ring or neighbor.GetAtomicNum() == 1 or neighbor.IsInRing():
+                        continue
+                    
+                    is_single_heavy_atom = all(
+                        nb2.GetAtomicNum() == 1 or nb2.GetIdx() == ring_atom_idx
+                        for nb2 in neighbor.GetNeighbors()
+                    )
+                    if is_single_heavy_atom:
+                        peripheral_atoms.add(ni)
+    
+            atoms_to_use = set(peripheral_atoms) | atoms_ring
+            try:
+                peripheral_smiles = Chem.MolFragmentToSmiles(
+                    temp_mol,
+                    atomsToUse=list(atoms_to_use),
+                    isomericSmiles=False,
+                    kekuleSmiles=True,
+                    canonical=True,
+                )
+                peripheral_smiles_list.append(peripheral_smiles)
+            except Exception:
+                peripheral_smiles_list.append(fallback_ring_smiles(i))
+    
+        return peripheral_smiles_list
+
     def get_macrocycle_ring_smiles_nonstripped(self):
         """
         Macrocycle Ring SMILES (Non-stripped)
