@@ -47,17 +47,26 @@ class GroupB(MacrocycleCalculator):
         B02_Macrocycle_Fsp3 = []
         for mol, ring_mol_stripped, ring_size in tqdm(zip(self.mols, self.ring_mol_stripped, self.ring_size)):
             if ring_size == 0 or ring_mol_stripped.GetNumAtoms() == 0:
-                macrocycle_fsp3 = 0
-                B02_Macrocycle_Fsp3.append(macrocycle_fsp3)
+                B02_Macrocycle_Fsp3.append(0)
                 continue
-            ring_atoms = set()
-            for atom in ring_mol_stripped.GetAtoms():
-                if atom.GetSymbol() == 'C' and atom.GetHybridization() == Chem.HybridizationType.SP3:
-                    ring_atoms.add(atom.GetIdx())
-            mc_sp3_carbons = len(ring_atoms)
-            macrocycle_fsp3 = mc_sp3_carbons / ring_size if ring_size > 0 else 0
-            B02_Macrocycle_Fsp3.append(macrocycle_fsp3)
             
+            # Match the stripped ring back onto the original molecule
+            # to recover the atom indices in the original mol
+            match = mol.GetSubstructMatch(ring_mol_stripped)
+            if not match:
+                B02_Macrocycle_Fsp3.append(0)
+                continue
+            
+            # Check hybridization in the ORIGINAL mol, not the stripped one
+            mc_sp3_carbons = sum(
+                1 for orig_idx in match
+                if mol.GetAtomWithIdx(orig_idx).GetSymbol() == 'C'
+                and mol.GetAtomWithIdx(orig_idx).GetHybridization() == Chem.HybridizationType.SP3
+            )
+    
+            macrocycle_fsp3 = mc_sp3_carbons / ring_size
+            B02_Macrocycle_Fsp3.append(macrocycle_fsp3)
+        
         return B02_Macrocycle_Fsp3
     
     def get_B03_Ring_Chiral_Centers_Normalised(self):
