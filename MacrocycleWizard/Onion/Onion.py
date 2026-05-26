@@ -296,6 +296,8 @@ class OnionAnalyzer(MacrocycleCalculator):
           shared kekulized layer molecule;
         - every macrocycle-ring-to-alpha-atom bond is forced to a simple
           single bond;
+        - bonds between alpha atoms are not shown, even when those atoms are
+          part of the same bridge ring on the macrocycle;
         - alpha atom chemical environment is deliberately ignored.
         """
         alpha_smiles_list = []
@@ -335,9 +337,26 @@ class OnionAnalyzer(MacrocycleCalculator):
                     target_atoms=alpha_atoms
                 )
 
+                bonds_to_use = []
+                for bond in alpha_mol.GetBonds():
+                    begin_idx = bond.GetBeginAtomIdx()
+                    end_idx = bond.GetEndAtomIdx()
+
+                    if begin_idx not in atoms_to_use or end_idx not in atoms_to_use:
+                        continue
+
+                    # Alpha atoms are intentionally rendered as isolated first
+                    # atoms attached to the macrocycle. This avoids showing
+                    # bridge-ring bonds between selected alpha atoms.
+                    if begin_idx in alpha_atoms and end_idx in alpha_atoms:
+                        continue
+
+                    bonds_to_use.append(bond.GetIdx())
+
                 alpha_smiles = Chem.MolFragmentToSmiles(
                     alpha_mol,
                     atomsToUse=list(atoms_to_use),
+                    bondsToUse=bonds_to_use,
                     isomericSmiles=False,
                     kekuleSmiles=True,
                     canonical=True,
