@@ -11,10 +11,9 @@ from rdkit.Chem import Descriptors
 from ..base import _get_macrocycle_ring_mol_2
 import pandas as pd
 
-
 class GroupE(MacrocycleCalculator):
-    def get_E01_SubHetero_over_SubHA(self):
-        E01_SubHetero_over_SubHA = []
+    def get_E01_Substituent_Heteroatom_to_Substituent_Heavy_Atom_Ratio(self):
+        E01_Substituent_Heteroatom_to_Substituent_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_fragments_heavy_atoms = 0
             sum_fragments_hetero_atoms = 0
@@ -30,11 +29,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_fragments_hetero_atoms / sum_fragments_heavy_atoms
             else:
                 normalized_value = 0
-            E01_SubHetero_over_SubHA.append(normalized_value)
-        return E01_SubHetero_over_SubHA
+            E01_Substituent_Heteroatom_to_Substituent_Heavy_Atom_Ratio.append(normalized_value)
+        return E01_Substituent_Heteroatom_to_Substituent_Heavy_Atom_Ratio
     
-    def get_E02_PeriphHetero_over_PeriphHA(self):
-        E02_PeriphHetero_over_PeriphHA = []
+    def get_E02_Peripheral_Heteroatom_to_Peripheral_Heavy_Atom_Ratio(self):
+        E02_Peripheral_Heteroatom_to_Peripheral_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_peripheral_heavy_atoms = 0
             sum_peripheral_hetero_atoms = 0
@@ -50,11 +49,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_peripheral_hetero_atoms / sum_peripheral_heavy_atoms
             else:
                 normalized_value = 0
-            E02_PeriphHetero_over_PeriphHA.append(normalized_value)
-        return E02_PeriphHetero_over_PeriphHA
+            E02_Peripheral_Heteroatom_to_Peripheral_Heavy_Atom_Ratio.append(normalized_value)
+        return E02_Peripheral_Heteroatom_to_Peripheral_Heavy_Atom_Ratio
 
-    def get_E03_Ratio_Sub_N_to_O(self):
-        E03_Ratio_Sub_N_to_Os = []
+    def get_E03_Substituent_N_to_O_Ratio(self):
+        E03_Substituent_N_to_O_Ratio = []
         for fragments in tqdm(self.fragment_smiles):
             num_substituent_nitrogens = 0
             num_substituent_oxygens = 0
@@ -69,11 +68,11 @@ class GroupE(MacrocycleCalculator):
                             elif atomic_num == 8:  
                                 num_substituent_oxygens += 1
             ratio_sub_n_to_o = (num_substituent_nitrogens + 1) / (num_substituent_oxygens + 1)
-            E03_Ratio_Sub_N_to_Os.append(ratio_sub_n_to_o)
-        return E03_Ratio_Sub_N_to_Os
+            E03_Substituent_N_to_O_Ratio.append(ratio_sub_n_to_o)
+        return E03_Substituent_N_to_O_Ratio
     
-    def get_E04_Ratio_Periph_N_to_O(self):
-        E04_Ratio_Periph_N_to_Os = []
+    def get_E04_Peripheral_N_to_O_Ratio(self):
+        E04_Peripheral_N_to_O_Ratio = []
         for fragments in tqdm(self.fragment_smiles):
             num_peripheral_nitrogens = 0
             num_peripheral_oxygens = 0
@@ -88,11 +87,11 @@ class GroupE(MacrocycleCalculator):
                             elif atomic_num == 8:  
                                 num_peripheral_oxygens += 1
             ratio_periph_n_to_o = (num_peripheral_nitrogens + 1) / (num_peripheral_oxygens + 1)
-            E04_Ratio_Periph_N_to_Os.append(ratio_periph_n_to_o)
-        return E04_Ratio_Periph_N_to_Os
+            E04_Peripheral_N_to_O_Ratio.append(ratio_periph_n_to_o)
+        return E04_Peripheral_N_to_O_Ratio
     
-    def get_E05_SubO_over_SubHA(self):
-        E05_SubO_over_SubHA = []
+    def get_E05_Substituent_O_to_Substituent_Heavy_Atom_Ratio(self):
+        E05_Substituent_O_to_Substituent_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_fragments_heavy_atoms = 0
             sum_fragments_oxygen_atoms = 0
@@ -109,11 +108,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_fragments_oxygen_atoms / sum_fragments_heavy_atoms
             else:
                 normalized_value = 0
-            E05_SubO_over_SubHA.append(normalized_value)
-        return E05_SubO_over_SubHA
+            E05_Substituent_O_to_Substituent_Heavy_Atom_Ratio.append(normalized_value)
+        return E05_Substituent_O_to_Substituent_Heavy_Atom_Ratio
     
-    def get_E06_PeriphO_over_PeriphHA(self):
-        E06_PeriphO_over_PeriphHA = []
+    def get_E06_Peripheral_O_to_Peripheral_Heavy_Atom_Ratio(self):
+        E06_Peripheral_O_to_Peripheral_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_peripheral_heavy_atoms = 0
             sum_peripheral_oxygen_atoms = 0
@@ -130,11 +129,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_peripheral_oxygen_atoms / sum_peripheral_heavy_atoms
             else:
                 normalized_value = 0
-            E06_PeriphO_over_PeriphHA.append(normalized_value)
-        return E06_PeriphO_over_PeriphHA
+            E06_Peripheral_O_to_Peripheral_Heavy_Atom_Ratio.append(normalized_value)
+        return E06_Peripheral_O_to_Peripheral_Heavy_Atom_Ratio
 
-    def get_E07_SubN_over_SubHA(self):
-        E07_SubN_over_SubHA = []
+    def get_E07_Substituent_N_to_Substituent_Heavy_Atom_Ratio(self):
+        E07_Substituent_N_to_Substituent_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_fragments_heavy_atoms = 0
             sum_fragments_n_atoms = 0
@@ -151,11 +150,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_fragments_n_atoms / sum_fragments_heavy_atoms
             else:
                 normalized_value = 0
-            E07_SubN_over_SubHA.append(normalized_value)
-        return E07_SubN_over_SubHA
+            E07_Substituent_N_to_Substituent_Heavy_Atom_Ratio.append(normalized_value)
+        return E07_Substituent_N_to_Substituent_Heavy_Atom_Ratio
     
-    def get_E08_PeriphN_over_PeriphHA(self):
-        E08_PeriphN_over_PeriphHA = []
+    def get_E08_Peripheral_N_to_Peripheral_Heavy_Atom_Ratio(self):
+        E08_Peripheral_N_to_Peripheral_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_peripheral_heavy_atoms = 0
             sum_peripheral_n_atoms = 0
@@ -172,11 +171,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_peripheral_n_atoms / sum_peripheral_heavy_atoms
             else:
                 normalized_value = 0
-            E08_PeriphN_over_PeriphHA.append(normalized_value)
-        return E08_PeriphN_over_PeriphHA
+            E08_Peripheral_N_to_Peripheral_Heavy_Atom_Ratio.append(normalized_value)
+        return E08_Peripheral_N_to_Peripheral_Heavy_Atom_Ratio
 
-    def get_E09_SubP_over_SubHA(self):
-        E09_SubP_over_SubHA = []
+    def get_E09_Substituent_P_to_Substituent_Heavy_Atom_Ratio(self):
+        E09_Substituent_P_to_Substituent_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_fragments_heavy_atoms = 0
             sum_fragments_p_atoms = 0
@@ -193,11 +192,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_fragments_p_atoms / sum_fragments_heavy_atoms
             else:
                 normalized_value = 0
-            E09_SubP_over_SubHA.append(normalized_value)
-        return E09_SubP_over_SubHA
+            E09_Substituent_P_to_Substituent_Heavy_Atom_Ratio.append(normalized_value)
+        return E09_Substituent_P_to_Substituent_Heavy_Atom_Ratio
     
-    def get_E10_PeriphP_over_PeriphHA(self):
-        E10_PeriphP_over_PeriphHA = []
+    def get_E10_Peripheral_P_to_Peripheral_Heavy_Atom_Ratio(self):
+        E10_Peripheral_P_to_Peripheral_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_peripheral_heavy_atoms = 0
             sum_peripheral_p_atoms = 0
@@ -214,11 +213,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_peripheral_p_atoms / sum_peripheral_heavy_atoms
             else:
                 normalized_value = 0
-            E10_PeriphP_over_PeriphHA.append(normalized_value)
-        return E10_PeriphP_over_PeriphHA
+            E10_Peripheral_P_to_Peripheral_Heavy_Atom_Ratio.append(normalized_value)
+        return E10_Peripheral_P_to_Peripheral_Heavy_Atom_Ratio
     
-    def get_E11_SubS_over_SubHA(self):
-        E11_SubS_over_SubHA = []
+    def get_E11_Substituent_S_to_Substituent_Heavy_Atom_Ratio(self):
+        E11_Substituent_S_to_Substituent_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_fragments_heavy_atoms = 0
             sum_fragments_s_atoms = 0
@@ -235,11 +234,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_fragments_s_atoms / sum_fragments_heavy_atoms
             else:
                 normalized_value = 0
-            E11_SubS_over_SubHA.append(normalized_value)
-        return E11_SubS_over_SubHA
+            E11_Substituent_S_to_Substituent_Heavy_Atom_Ratio.append(normalized_value)
+        return E11_Substituent_S_to_Substituent_Heavy_Atom_Ratio
     
-    def get_E12_PeriphS_over_PeriphHA(self):
-        E12_PeriphS_over_PeriphHA = []
+    def get_E12_Peripheral_S_to_Peripheral_Heavy_Atom_Ratio(self):
+        E12_Peripheral_S_to_Peripheral_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_peripheral_heavy_atoms = 0
             sum_peripheral_s_atoms = 0
@@ -256,11 +255,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_peripheral_s_atoms / sum_peripheral_heavy_atoms
             else:
                 normalized_value = 0
-            E12_PeriphS_over_PeriphHA.append(normalized_value)
-        return E12_PeriphS_over_PeriphHA
+            E12_Peripheral_S_to_Peripheral_Heavy_Atom_Ratio.append(normalized_value)
+        return E12_Peripheral_S_to_Peripheral_Heavy_Atom_Ratio
 
-    def get_E13_SubF_over_SubHA(self):
-        E13_SubF_over_SubHA = []
+    def get_E13_Substituent_F_to_Substituent_Heavy_Atom_Ratio(self):
+        E13_Substituent_F_to_Substituent_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_fragments_heavy_atoms = 0
             sum_fragments_f_atoms = 0
@@ -277,11 +276,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_fragments_f_atoms / sum_fragments_heavy_atoms
             else:
                 normalized_value = 0
-            E13_SubF_over_SubHA.append(normalized_value)
-        return E13_SubF_over_SubHA
+            E13_Substituent_F_to_Substituent_Heavy_Atom_Ratio.append(normalized_value)
+        return E13_Substituent_F_to_Substituent_Heavy_Atom_Ratio
     
-    def get_E14_PeriphF_over_PeriphHA(self):
-        E14_PeriphF_over_PeriphHA = []
+    def get_E14_Peripheral_F_to_Peripheral_Heavy_Atom_Ratio(self):
+        E14_Peripheral_F_to_Peripheral_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_peripheral_heavy_atoms = 0
             sum_peripheral_f_atoms = 0
@@ -298,11 +297,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_peripheral_f_atoms / sum_peripheral_heavy_atoms
             else:
                 normalized_value = 0
-            E14_PeriphF_over_PeriphHA.append(normalized_value)
-        return E14_PeriphF_over_PeriphHA
+            E14_Peripheral_F_to_Peripheral_Heavy_Atom_Ratio.append(normalized_value)
+        return E14_Peripheral_F_to_Peripheral_Heavy_Atom_Ratio
     
-    def get_E15_SubCl_over_SubHA(self):
-        E15_SubCl_over_SubHA = []
+    def get_E15_Substituent_Cl_to_Substituent_Heavy_Atom_Ratio(self):
+        E15_Substituent_Cl_to_Substituent_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_fragments_heavy_atoms = 0
             sum_fragments_cl_atoms = 0
@@ -319,11 +318,11 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_fragments_cl_atoms / sum_fragments_heavy_atoms
             else:
                 normalized_value = 0
-            E15_SubCl_over_SubHA.append(normalized_value)
-        return E15_SubCl_over_SubHA
+            E15_Substituent_Cl_to_Substituent_Heavy_Atom_Ratio.append(normalized_value)
+        return E15_Substituent_Cl_to_Substituent_Heavy_Atom_Ratio
     
-    def get_E16_PeriphCl_over_PeriphHA(self):
-        E16_PeriphCl_over_PeriphHA = []
+    def get_E16_Peripheral_Cl_to_Peripheral_Heavy_Atom_Ratio(self):
+        E16_Peripheral_Cl_to_Peripheral_Heavy_Atom_Ratio = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
             sum_peripheral_heavy_atoms = 0
             sum_peripheral_cl_atoms = 0
@@ -340,27 +339,31 @@ class GroupE(MacrocycleCalculator):
                 normalized_value = sum_peripheral_cl_atoms / sum_peripheral_heavy_atoms
             else:
                 normalized_value = 0
-            E16_PeriphCl_over_PeriphHA.append(normalized_value)
-        return E16_PeriphCl_over_PeriphHA
+            E16_Peripheral_Cl_to_Peripheral_Heavy_Atom_Ratio.append(normalized_value)
+        return E16_Peripheral_Cl_to_Peripheral_Heavy_Atom_Ratio
     
+
+
     def calculate_all_group_e(self):
         """Calculate all Group E descriptors and return as a DataFrame"""
         results = pd.DataFrame({
-            "E01_SubHetero_over_SubHA": self.get_E01_SubHetero_over_SubHA(),
-            "E02_PeriphHetero_over_PeriphHA": self.get_E02_PeriphHetero_over_PeriphHA(),
-            "E03_Ratio_Sub_N_to_O": self.get_E03_Ratio_Sub_N_to_O(),
-            "E04_Ratio_Periph_N_to_O": self.get_E04_Ratio_Periph_N_to_O(),
-            "E05_SubO_over_SubHA": self.get_E05_SubO_over_SubHA(),
-            "E06_PeriphO_over_PeriphHA": self.get_E06_PeriphO_over_PeriphHA(),
-            "E07_SubN_over_SubHA": self.get_E07_SubN_over_SubHA(),
-            "E08_PeriphN_over_PeriphHA": self.get_E08_PeriphN_over_PeriphHA(),
-            "E09_SubP_over_SubHA": self.get_E09_SubP_over_SubHA(),
-            "E10_PeriphP_over_PeriphHA": self.get_E10_PeriphP_over_PeriphHA(),
-            "E11_SubS_over_SubHA": self.get_E11_SubS_over_SubHA(),
-            "E12_PeriphS_over_PeriphHA": self.get_E12_PeriphS_over_PeriphHA(),
-            "E13_SubF_over_SubHA": self.get_E13_SubF_over_SubHA(),  
-            "E14_PeriphF_over_PeriphHA": self.get_E14_PeriphF_over_PeriphHA(),
-            "E15_SubCl_over_SubHA": self.get_E15_SubCl_over_SubHA(),
-            "E16_PeriphCl_over_PeriphHA": self.get_E16_PeriphCl_over_PeriphHA()
+          "E01_Substituent_Heteroatom_to_Substituent_Heavy_Atom_Ratio": self.get_E01_Substituent_Heteroatom_to_Substituent_Heavy_Atom_Ratio(),
+          "E02_Peripheral_Heteroatom_to_Peripheral_Heavy_Atom_Ratio": self.get_E02_Peripheral_Heteroatom_to_Peripheral_Heavy_Atom_Ratio(),
+          "E03_Substituent_N_to_O_Ratio": self.get_E03_Substituent_N_to_O_Ratio(),
+          "E04_Peripheral_N_to_O_Ratio": self.get_E04_Peripheral_N_to_O_Ratio(),
+          "E05_Substituent_O_to_Substituent_Heavy_Atom_Ratio": self.get_E05_Substituent_O_to_Substituent_Heavy_Atom_Ratio(),
+          "E06_Peripheral_O_to_Peripheral_Heavy_Atom_Ratio": self.get_E06_Peripheral_O_to_Peripheral_Heavy_Atom_Ratio(),
+          "E07_Substituent_N_to_Substituent_Heavy_Atom_Ratio": self.get_E07_Substituent_N_to_Substituent_Heavy_Atom_Ratio(),
+          "E08_Peripheral_N_to_Peripheral_Heavy_Atom_Ratio": self.get_E08_Peripheral_N_to_Peripheral_Heavy_Atom_Ratio(),
+          "E09_Substituent_P_to_Substituent_Heavy_Atom_Ratio": self.get_E09_Substituent_P_to_Substituent_Heavy_Atom_Ratio(),
+          "E10_Peripheral_P_to_Peripheral_Heavy_Atom_Ratio": self.get_E10_Peripheral_P_to_Peripheral_Heavy_Atom_Ratio(),
+          "E11_Substituent_S_to_Substituent_Heavy_Atom_Ratio": self.get_E11_Substituent_S_to_Substituent_Heavy_Atom_Ratio(),
+          "E12_Peripheral_S_to_Peripheral_Heavy_Atom_Ratio": self.get_E12_Peripheral_S_to_Peripheral_Heavy_Atom_Ratio(),
+          "E13_Substituent_F_to_Substituent_Heavy_Atom_Ratio": self.get_E13_Substituent_F_to_Substituent_Heavy_Atom_Ratio(),
+          "E14_Peripheral_F_to_Peripheral_Heavy_Atom_Ratio": self.get_E14_Peripheral_F_to_Peripheral_Heavy_Atom_Ratio(),
+          "E15_Substituent_Cl_to_Substituent_Heavy_Atom_Ratio": self.get_E15_Substituent_Cl_to_Substituent_Heavy_Atom_Ratio(),
+          "E16_Peripheral_Cl_to_Peripheral_Heavy_Atom_Ratio": self.get_E16_Peripheral_Cl_to_Peripheral_Heavy_Atom_Ratio(),
+
+
         })
         return results    

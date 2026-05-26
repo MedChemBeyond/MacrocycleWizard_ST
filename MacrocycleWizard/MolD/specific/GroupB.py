@@ -11,6 +11,7 @@ from ..base import MacrocycleCalculator
 from ..base import _get_macrocycle_ring_mol_2
 import pandas as pd
 
+
 class GroupB(MacrocycleCalculator):
     def _get_sub_amide_count_for_mol(self, mol):
         macrocycle_mol = self.ring_mol[self.mols.index(mol)]
@@ -36,25 +37,25 @@ class GroupB(MacrocycleCalculator):
         
         return group_atoms
 
-    def get_B01_Normalised_Ring_Size(self):
-        B01_Normalised_Ring_Sizes = []
+    def get_B01_Normalised_Ring_Ratio(self):
+        B01_Normalised_Ring_Ratio = []
         for ring_size, ha in tqdm(zip(self.ring_size, self.HA)):
             Normalised_Ring_Size = ring_size/ha
-            B01_Normalised_Ring_Sizes.append(Normalised_Ring_Size)
-        return B01_Normalised_Ring_Sizes
+            B01_Normalised_Ring_Ratio.append(Normalised_Ring_Size)
+        return B01_Normalised_Ring_Ratio
     
-    def get_B02_Macrocycle_Fsp3(self):
-        B02_Macrocycle_Fsp3 = []
+    def get_B02_Macrocycle_Fsp3_Ratio(self):
+        B02_Macrocycle_Fsp3_Ratio = []
         for mol, ring_mol_stripped, ring_size in tqdm(zip(self.mols, self.ring_mol_stripped, self.ring_size)):
             if ring_size == 0 or ring_mol_stripped.GetNumAtoms() == 0:
-                B02_Macrocycle_Fsp3.append(0)
+                B02_Macrocycle_Fsp3_Ratio.append(0)
                 continue
             
             # Match the stripped ring back onto the original molecule
             # to recover the atom indices in the original mol
             match = mol.GetSubstructMatch(ring_mol_stripped)
             if not match:
-                B02_Macrocycle_Fsp3.append(0)
+                B02_Macrocycle_Fsp3_Ratio.append(0)
                 continue
             
             # Check hybridization in the ORIGINAL mol, not the stripped one
@@ -65,34 +66,50 @@ class GroupB(MacrocycleCalculator):
             )
     
             macrocycle_fsp3 = mc_sp3_carbons / ring_size
-            B02_Macrocycle_Fsp3.append(macrocycle_fsp3)
+            B02_Macrocycle_Fsp3_Ratio.append(macrocycle_fsp3)
         
-        return B02_Macrocycle_Fsp3
+        return B02_Macrocycle_Fsp3_Ratio
+     
     
-    def get_B03_Ring_Chiral_Centers_Normalised(self):
-        B03_Ring_Chiral_Centers_Normalised = []
+    def get_B03_Ring_Chiral_Centre_Normalised(self):
+        B03_Ring_Chiral_Centre_Normalised = []
+
         for i, mol in enumerate(tqdm(self.mols)):
-            # Keep the sterochem information 
+            # Keep the stereochem information 
             mol_copy = Chem.Mol(mol)  
             _, atoms_ring = _get_macrocycle_ring_mol_2(mol_copy)
+
             all_chiral_centers = Chem.FindMolChiralCenters(mol_copy)
-            carbon_chiral_centers_in_ring = []
+
+            # Original version: only count carbon chiral centers in the ring
+            # carbon_chiral_centers_in_ring = []
+            # for atom_idx, chirality in all_chiral_centers:
+            #     atom = mol_copy.GetAtomWithIdx(atom_idx)
+            #     if atom.GetSymbol() == 'C' and atom_idx in atoms_ring:
+            #         carbon_chiral_centers_in_ring.append((atom_idx, chirality))
+            # num_carbon_chiral_centers = len(carbon_chiral_centers_in_ring)
+
+            # Modified version: count all chiral centers in the ring, not limited to carbon atoms
+            chiral_centers_in_ring = []
             for atom_idx, chirality in all_chiral_centers:
-                atom = mol_copy.GetAtomWithIdx(atom_idx)
-                if atom.GetSymbol() == 'C' and atom_idx in atoms_ring:
-                    carbon_chiral_centers_in_ring.append((atom_idx, chirality))
-            num_carbon_chiral_centers = len(carbon_chiral_centers_in_ring)
+                if atom_idx in atoms_ring:
+                    chiral_centers_in_ring.append((atom_idx, chirality))
+
+            num_chiral_centers = len(chiral_centers_in_ring)
+
             ring_size = self.ring_size[i]
-            if ring_size > 0:  
-                chiral_centers_normalized = num_carbon_chiral_centers / ring_size
+
+            if ring_size > 0:
+                chiral_centers_normalised = num_chiral_centers / ring_size
             else:
-                chiral_centers_normalized = 0
+                chiral_centers_normalised = 0
+
+            B03_Ring_Chiral_Centre_Normalised.append(chiral_centers_normalised)
+
+        return B03_Ring_Chiral_Centre_Normalised
     
-            B03_Ring_Chiral_Centers_Normalised.append(chiral_centers_normalized)
-    
-        return B03_Ring_Chiral_Centers_Normalised
-    
-    def get_B04_rComplxC(self):
+
+    def get_B04_Ring_Complexity_Carbon(self):
         """
         Calculate Ring Complexity with only consider Carbon (rComplxC).
         
@@ -104,7 +121,7 @@ class GroupB(MacrocycleCalculator):
         - rCH: Number of C-H bonds in the main macrocycle ring (explicit and implicit)
     
         """
-        B04_rComplxC = []
+        B04_Ring_Complexity_Carbon = []
         
         for mol in tqdm(self.mols):
             mol = Chem.AddHs(mol)
@@ -137,11 +154,11 @@ class GroupB(MacrocycleCalculator):
             else:
                 ring_complexity = 0
             
-            B04_rComplxC.append(ring_complexity)
+            B04_Ring_Complexity_Carbon.append(ring_complexity)
     
-        return B04_rComplxC
+        return B04_Ring_Complexity_Carbon
     
-    def get_B05_rComplxHet(self):
+    def get_B05_Ring_Complexity_Heteroatom(self):
         """
         Calculate Ring Complexity with heteroatoms (rComplxHet).
         
@@ -156,7 +173,7 @@ class GroupB(MacrocycleCalculator):
         - rNH: Number of N-H bonds in the main macrocycle ring
         - r(S=O): Number of S=O bonds in the main macrocycle ring
         """
-        B05_rComplxHet = []
+        B05_Ring_Complexity_Heteroatom = []
         
         for mol in tqdm(self.mols):
             mol = Chem.AddHs(mol)
@@ -208,32 +225,32 @@ class GroupB(MacrocycleCalculator):
             else:
                  ring_complexity = 0
             
-            B05_rComplxHet.append(ring_complexity)
-        return B05_rComplxHet
+            B05_Ring_Complexity_Heteroatom.append(ring_complexity)
+        return B05_Ring_Complexity_Heteroatom
     
-    def get_B06_macrocycle_amide_ratio(self):
-        B06_macrocycle_amide_ratios = []
-        for MRS, mol in enumerate(tqdm(self.mols)):
-            free_amide_count = self._get_free_amide_count_for_mol(mol)
-            sub_amide_count = self._get_sub_amide_count_for_mol(mol)
-            overall_amide_count = free_amide_count + sub_amide_count
-            ring_size = self.ring_size[MRS]  
-            amide_ratio = overall_amide_count * 3 / ring_size
-            B06_macrocycle_amide_ratios.append(amide_ratio)
-        return B06_macrocycle_amide_ratios
-    
-    def get_B07_Num_Other_Macrocycle(self):
+    def get_B06_Macrocycle_Amide_Ratio(self):
+            B06_Macrocycle_Amide_Ratio = []
+            for MRS, mol in enumerate(tqdm(self.mols)):
+                free_amide_count = self._get_free_amide_count_for_mol(mol)
+                sub_amide_count = self._get_sub_amide_count_for_mol(mol)
+                overall_amide_count = free_amide_count + sub_amide_count
+                ring_size = self.ring_size[MRS]  
+                amide_ratio = overall_amide_count * 3 / ring_size
+                B06_Macrocycle_Amide_Ratio.append(amide_ratio)
+            return B06_Macrocycle_Amide_Ratio
+
+    def get_B07_Other_Macrocycle_Count(self):
         """
         Calculate the number of other macrocycles (excluding the largest one).
         A macrocycle is defined as a ring with 12 or more atoms.
 
         Deduplication logic:
         - Two rings are considered duplicates (same macrocycle) if they share ≥3 atoms 
-          AND the shared atoms account for >50% of the smaller ring.
-        - This correctly handles cases where a benzene ring is part of a macrocycle,
+          AND the shared atoms account for >50% of the smaller ring. 
+        - This correctly handles cases where a bridge benzene ring is part of a macrocycle,
           avoiding double counting (e.g., paths 1,2,3,4 and 1,6,5,4 in benzene).
         """
-        B07_Num_Other_Macrocycle = []
+        B07_Other_Macrocycle_Count = []
         MACROCYCLE_THRESHOLD = 12
         MIN_SHARED_ATOMS = 3  # Minimum number of shared atoms to consider as duplicate
         OVERLAP_RATIO_THRESHOLD = 0.5  # Shared atoms must be >50% of the smaller ring
@@ -244,7 +261,7 @@ class GroupB(MacrocycleCalculator):
                 bond_rings = ri.BondRings()
 
                 if not bond_rings:
-                    B07_Num_Other_Macrocycle.append(0)
+                    B07_Other_Macrocycle_Count.append(0)
                     continue
                 
                 # Convert bond rings to atom rings
@@ -261,7 +278,7 @@ class GroupB(MacrocycleCalculator):
                 macrocycles = [ring for ring in atom_rings if len(ring) >= MACROCYCLE_THRESHOLD]
 
                 if not macrocycles:
-                    B07_Num_Other_Macrocycle.append(0)
+                    B07_Other_Macrocycle_Count.append(0)
                     continue
                 
                 # Deduplicate macrocycles using the new logic
@@ -294,19 +311,19 @@ class GroupB(MacrocycleCalculator):
 
                 # Count "other" macrocycles (excluding the first/largest one)
                 other_macrocycles_count = max(0, len(unique_macrocycles) - 1)
-                B07_Num_Other_Macrocycle.append(other_macrocycles_count)
+                B07_Other_Macrocycle_Count.append(other_macrocycles_count)
 
             except Exception as e:
                 print(f"Error processing molecule {idx}: {type(e).__name__}: {e}")
-                B07_Num_Other_Macrocycle.append(0)
+                B07_Other_Macrocycle_Count.append(0)
 
-        return B07_Num_Other_Macrocycle
+        return B07_Other_Macrocycle_Count
     
-    def get_B08_Num_Macrocycle_Exocyclic_Atom(self):
+    def get_B08_Macrocycle_Exocyclic_Atom_Count(self):
         """
         Calculate the number of exocyclic atoms attached to the macrocycle via double or triple bonds.
         """
-        B08_Num_Macrocycle_Exocyclic_Atom = []
+        B08_Macrocycle_Exocyclic_Atom_Count = []
 
         for mol in tqdm(self.mols):
             _, macrocycle_atoms = _get_macrocycle_ring_mol_2(mol)
@@ -327,19 +344,23 @@ class GroupB(MacrocycleCalculator):
                     elif (end_idx in macrocycle_atoms_set and begin_idx not in macrocycle_atoms_set):
                         exocyclic_count += 1
 
-            B08_Num_Macrocycle_Exocyclic_Atom.append(exocyclic_count)
+            B08_Macrocycle_Exocyclic_Atom_Count.append(exocyclic_count)
 
-        return B08_Num_Macrocycle_Exocyclic_Atom
+        return B08_Macrocycle_Exocyclic_Atom_Count
+    
+
+
     def calculate_all_group_b(self):
         """Calculate all Group B descriptors and return as a DataFrame"""
         results = pd.DataFrame({
-            "B01_Normalised_Ring_Size": self.get_B01_Normalised_Ring_Size(),
-            "B02_Macrocycle_Fsp3": self.get_B02_Macrocycle_Fsp3(),
-            "B03_Ring_Chiral_Centers_Normalised": self.get_B03_Ring_Chiral_Centers_Normalised(),
-            "B04_rComplxC": self.get_B04_rComplxC(),
-            "B05_rComplxHet": self.get_B05_rComplxHet(),
-            "B06_macrocycle_amide_ratio": self.get_B06_macrocycle_amide_ratio(),
-            "B07_Num_Other_Macrocycle": self.get_B07_Num_Other_Macrocycle(),
-            "B08_Num_Macrocycle_Exocyclic_Atom": self.get_B08_Num_Macrocycle_Exocyclic_Atom()   
+          "B01_Normalised_Ring_Ratio": self.get_B01_Normalised_Ring_Ratio(),
+          "B02_Macrocycle_Fsp3_Ratio": self.get_B02_Macrocycle_Fsp3_Ratio(),
+          "B03_Ring_Chiral_Centre_Normalised": self.get_B03_Ring_Chiral_Centre_Normalised(),
+          "B04_Ring_Complexity_Carbon": self.get_B04_Ring_Complexity_Carbon(),
+          "B05_Ring_Complexity_Heteroatom": self.get_B05_Ring_Complexity_Heteroatom(),
+          "B06_Macrocycle_Amide_Ratio": self.get_B06_Macrocycle_Amide_Ratio(),
+          "B07_Other_Macrocycle_Count": self.get_B07_Other_Macrocycle_Count(),
+          "B08_Macrocycle_Exocyclic_Atom_Count": self.get_B08_Macrocycle_Exocyclic_Atom_Count(),
+
         })
         return results

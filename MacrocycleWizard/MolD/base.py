@@ -57,7 +57,9 @@ def _get_macrocycle_ring_mol(mol, strip=False):
         atoms_to_use = list(atoms_ring) + [m[0] for m in matches]
         macrocycle_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=atoms_to_use)
     macrocycle_mol = Chem.MolFromSmiles(macrocycle_smiles)
-    mol_frags = rdmolops.GetMolFrags(macrocycle_mol, asMols=True)
+    # In some cases, the macrocycle fragment may be disconnected due to the presence of substituents. 
+    # We need to ensure we get the largest connected component as the macrocycle ring.
+    mol_frags = rdmolops.GetMolFrags(macrocycle_mol, asMols=True) 
     largest_mol = max(mol_frags, default=macrocycle_mol, key=lambda m: m.GetNumAtoms())
     return largest_mol
 

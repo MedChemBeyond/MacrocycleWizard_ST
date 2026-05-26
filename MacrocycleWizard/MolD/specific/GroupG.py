@@ -84,10 +84,11 @@ class GroupG(MacrocycleCalculator):
         """Calculate all Group G descriptors and return as a DataFrame"""
         results = pd.DataFrame({
 
-            "G01_Weiner_Ring": self.get_G01_Weiner_Ring(),
-            "G02_Harary_Ring": self.get_G02_Harary_Ring(),
-            "G03_Balaban_Ring": self.get_G03_Balaban_Ring(),
-            "G04_BertzCT_Ring": self.get_G04_BertzCT_Ring(),
-            "G05_Xu_Ring": self.get_G05_Xu_Ring(),
+          "G01_Weiner_Ring": self.get_G01_Weiner_Ring(),
+          "G02_Harary_Ring": self.get_G02_Harary_Ring(),
+          "G03_Balaban_Ring": self.get_G03_Balaban_Ring(),
+          "G04_BertzCT_Ring": self.get_G04_BertzCT_Ring(),
+          "G05_Xu_Ring": self.get_G05_Xu_Ring(), 
+
         })
         return results

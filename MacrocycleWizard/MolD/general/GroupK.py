@@ -92,17 +92,17 @@ class GroupK(MacrocycleCalculator):
             K08_Zagreb2.append(zagreb2)
         return K08_Zagreb2
     
-
     def calculate_all_group_k(self):
         """Calculate all Group K descriptors and return as a DataFrame"""
         results = pd.DataFrame({
-            "K01_Weiner": self.get_K01_Weiner(),
-            "K02_Harary": self.get_K02_Harary(),
-            "K03_Balaban": self.get_K03_Balaban(),
-            "K04_BertzCT": self.get_K04_BertzCT(),
-            "K05_Xu": self.get_K05_Xu(),
-            "K06_Petitjean": self.get_K06_Petitjean(),
-            "K07_Zagreb1": self.get_K07_Zagreb1(),
-            "K08_Zagreb2": self.get_K08_Zagreb2(),  
+          "K01_Weiner": self.get_K01_Weiner(),
+          "K02_Harary": self.get_K02_Harary(),
+          "K03_Balaban": self.get_K03_Balaban(),
+          "K04_BertzCT": self.get_K04_BertzCT(),
+          "K05_Xu": self.get_K05_Xu(),
+          "K06_Petitjean": self.get_K06_Petitjean(),
+          "K07_Zagreb1": self.get_K07_Zagreb1(),
+          "K08_Zagreb2": self.get_K08_Zagreb2(),
+
         })
         return results
