@@ -92,7 +92,8 @@ def _get_R_fragment_from_macrocycle(mol):
             mol, 
             atomsToUse=remaining_atoms,
             bondsToUse=[b.GetIdx() for b in mol.GetBonds()],
-            isomericSmiles=True
+            isomericSmiles=True,
+            kelkulize=True
         )
 
         for smi in fragment_smi.split('.'):
