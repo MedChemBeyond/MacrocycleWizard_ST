@@ -326,12 +326,12 @@ def _get_macrocycle_bridge_atoms_count(mol):
     
     return len(bridge_atoms_in_macro)
 
-def _calculate_gap_sizes_for_bridged_rings(mol, connection_atoms, macrocycle_atoms):
+def _calculate_pair_spacing_for_bridged_rings(mol, connection_atoms, macrocycle_atoms):
     """
-    Calculate distances (Gap Size) between substituted atoms on the macrocycle,
+    Calculate distances (Pair_Spacing) between substituted atoms on the macrocycle,
     using a graph representation to handle bridged structures
 
-    Note⚠️：The definition of Gap is not same as (Viarengo-Baker et al.,2021) in that paper,
+    Note⚠️：The definition of Pair_Spacing is not same as (Viarengo-Baker et al.,2021) in that paper,
     the detour(the longest distance) are also consider. For example, in a 6-member ring, if 1,3 Sub
     the distance is both 1 and 3 
 
@@ -363,10 +363,10 @@ def _calculate_gap_sizes_for_bridged_rings(mol, connection_atoms, macrocycle_ato
             if neighbor_idx in macrocycle_atoms:
                 G.add_edge(atom_idx, neighbor_idx)
     
-    # Dictionary to store Gap Sizes
-    gap_sizes = {}
+    # Dictionary to store Pair_Spacing values
+    pair_spacings = {}
     
-    # Calculate Gap Size for each pair of substituted atoms
+    # Calculate Pair_Spacing for each pair of substituted atoms
     n = len(connection_ring_atoms)
     for i in range(n):
         for j in range(i+1, n):
@@ -377,16 +377,16 @@ def _calculate_gap_sizes_for_bridged_rings(mol, connection_atoms, macrocycle_ato
             if nx.has_path(G, atom1, atom2):
                 shortest_path = nx.shortest_path(G, source=atom1, target=atom2)
                 
-                # Gap Size = path length - 2
-                gap_size = len(shortest_path) - 1 - 1  # First -1 for endpoints, second -1 as required
+                # Pair_Spacing = path length - 2
+                pair_spacing = len(shortest_path) - 1 - 1  # First -1 for endpoints, second -1 as required
                 
                 # Store result
-                gap_sizes[(atom1, atom2)] = gap_size
+                pair_spacings[(atom1, atom2)] = pair_spacing
             else:
                 # If no path exists, atoms are not on the same ring
-                gap_sizes[(atom1, atom2)] = float('inf')
+                pair_spacings[(atom1, atom2)] = float('inf')
     
-    return gap_sizes
+    return pair_spacings
 
 
 class MacrocycleCalculator:
@@ -407,7 +407,7 @@ class MacrocycleCalculator:
             self.fragment_smiles = [_get_R_fragment_from_macrocycle(mol) for mol in tqdm(self.mols)]
             self.HA = [_get_heavy_atom_count(mol) for mol in tqdm(self.mols)]
             
-            self.gap_sizes = []
+            self.pair_spacings = []
             for mol in tqdm(self.mols):
                 _, macrocycle_atoms = _get_macrocycle_ring_mol_2(mol)
                 connection_atoms = []
@@ -416,8 +416,8 @@ class MacrocycleCalculator:
                         for neighbor in mol.GetAtomWithIdx(atom_idx).GetNeighbors():
                             if neighbor.GetIdx() in macrocycle_atoms:
                                 connection_atoms.append((atom_idx, neighbor.GetIdx()))
-                gaps = _calculate_gap_sizes_for_bridged_rings(mol, connection_atoms, macrocycle_atoms)
-                self.gap_sizes.append(gaps)
+                pair_spacing = _calculate_pair_spacing_for_bridged_rings(mol, connection_atoms, macrocycle_atoms)
+                self.pair_spacings.append(pair_spacing)
             
             # Store the pre-calculated results in the cache
             MacrocycleCalculator._cache[cache_key] = {
@@ -428,7 +428,7 @@ class MacrocycleCalculator:
                 'ring_size': self.ring_size,
                 'fragment_smiles': self.fragment_smiles,
                 'HA': self.HA,
-                'gap_sizes': self.gap_sizes
+                'pair_spacings': self.pair_spacings
             }
             print("\nPre-calculation Done. Now MolD calculation can start!\n")
         else:
@@ -441,4 +441,4 @@ class MacrocycleCalculator:
             self.ring_size = cached_data['ring_size']
             self.fragment_smiles = cached_data['fragment_smiles']
             self.HA = cached_data['HA']
-            self.gap_sizes = cached_data['gap_sizes']
+            self.pair_spacings = cached_data['pair_spacings']

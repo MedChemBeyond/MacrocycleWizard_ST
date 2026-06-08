@@ -338,93 +338,93 @@ class GroupD(MacrocycleCalculator):
         
         return D13_Substituent_Size_Coefficient_of_Variation
 
-    def get_D14_Max_Gap_Size(self):
-        """Calculate maximum Gap Size between substituted atoms on the macrocycle"""
-        D14_Max_Gap_Size = []
-        for gaps in tqdm(self.gap_sizes):
-            if gaps and any(gap != float('inf') for gap in gaps.values()):
-                # Filter out infinity values, consider only valid Gap Sizes
-                valid_gaps = [gap for gap in gaps.values() if gap != float('inf')]
-                if valid_gaps:
-                    max_gap = max(valid_gaps)
-                    D14_Max_Gap_Size.append(max_gap)
+    def get_D14_Max_Pair_Spacing(self):
+        """Calculate maximum Pair_Spacing between substituted atoms on the macrocycle"""
+        D14_Max_Pair_Spacing = []
+        for spacing_by_atom_pair in tqdm(self.pair_spacings):
+            if spacing_by_atom_pair and any(spacing != float('inf') for spacing in spacing_by_atom_pair.values()):
+                # Filter out infinity values, consider only valid Pair_Spacing values
+                valid_pair_spacings = [spacing for spacing in spacing_by_atom_pair.values() if spacing != float('inf')]
+                if valid_pair_spacings:
+                    max_pair_spacing = max(valid_pair_spacings)
+                    D14_Max_Pair_Spacing.append(max_pair_spacing)
                 else:
-                    D14_Max_Gap_Size.append(0)
+                    D14_Max_Pair_Spacing.append(0)
             else:
-                D14_Max_Gap_Size.append(0)
-        return D14_Max_Gap_Size
+                D14_Max_Pair_Spacing.append(0)
+        return D14_Max_Pair_Spacing
     
-    def get_D15_Min_Gap_Size(self):
-        """Calculate minimum Gap Size between substituted atoms on the macrocycle"""
-        D15_Min_Gap_Size = []
-        for gaps in tqdm(self.gap_sizes):
-            if gaps and any(gap != float('inf') for gap in gaps.values()):
-                # Filter out infinity values, consider only valid Gap Sizes
-                valid_gaps = [gap for gap in gaps.values() if gap != float('inf')]
-                if valid_gaps:
-                    min_gap = min(valid_gaps)
-                    D15_Min_Gap_Size.append(min_gap)
+    def get_D15_Min_Pair_Spacing(self):
+        """Calculate minimum Pair_Spacing between substituted atoms on the macrocycle"""
+        D15_Min_Pair_Spacing = []
+        for spacing_by_atom_pair in tqdm(self.pair_spacings):
+            if spacing_by_atom_pair and any(spacing != float('inf') for spacing in spacing_by_atom_pair.values()):
+                # Filter out infinity values, consider only valid Pair_Spacing values
+                valid_pair_spacings = [spacing for spacing in spacing_by_atom_pair.values() if spacing != float('inf')]
+                if valid_pair_spacings:
+                    min_pair_spacing = min(valid_pair_spacings)
+                    D15_Min_Pair_Spacing.append(min_pair_spacing)
                 else:
-                    D15_Min_Gap_Size.append(0)
+                    D15_Min_Pair_Spacing.append(0)
             else:
-                D15_Min_Gap_Size.append(0)
-        return D15_Min_Gap_Size
+                D15_Min_Pair_Spacing.append(0)
+        return D15_Min_Pair_Spacing
     
-    def get_D16_Mean_Gap_Size(self):
-        """Calculate average Gap Size between substituted atoms on the macrocycle"""
-        D16_Mean_Gap_Size = []
-        for gaps in tqdm(self.gap_sizes):
-            if gaps and any(gap != float('inf') for gap in gaps.values()):
-                # Filter out infinity values, consider only valid Gap Sizes
-                valid_gaps = [gap for gap in gaps.values() if gap != float('inf')]
-                if valid_gaps:
-                    mean_gap = sum(valid_gaps) / len(valid_gaps)
-                    D16_Mean_Gap_Size.append(mean_gap)
+    def get_D16_Mean_Pair_Spacing(self):
+        """Calculate average Pair_Spacing between substituted atoms on the macrocycle"""
+        D16_Mean_Pair_Spacing = []
+        for spacing_by_atom_pair in tqdm(self.pair_spacings):
+            if spacing_by_atom_pair and any(spacing != float('inf') for spacing in spacing_by_atom_pair.values()):
+                # Filter out infinity values, consider only valid Pair_Spacing values
+                valid_pair_spacings = [spacing for spacing in spacing_by_atom_pair.values() if spacing != float('inf')]
+                if valid_pair_spacings:
+                    mean_pair_spacing = sum(valid_pair_spacings) / len(valid_pair_spacings)
+                    D16_Mean_Pair_Spacing.append(mean_pair_spacing)
                 else:
-                    D16_Mean_Gap_Size.append(0)
+                    D16_Mean_Pair_Spacing.append(0)
             else:
-                D16_Mean_Gap_Size.append(0)
-        return D16_Mean_Gap_Size
+                D16_Mean_Pair_Spacing.append(0)
+        return D16_Mean_Pair_Spacing
     
-    def get_D17_Gap_Size_Standard_Deviation(self):
-        """Calculate standard deviation of Gap Sizes on the macrocycle"""
-        D17_Gap_Size_Standard_Deviation = []
-        for gaps in tqdm(self.gap_sizes):
-            if gaps and len(gaps) >= 2 and any(gap != float('inf') for gap in gaps.values()):
-                # Filter out infinity values, consider only valid Gap Sizes
-                valid_gaps = [gap for gap in gaps.values() if gap != float('inf')]
-                if len(valid_gaps) >= 2:
-                    mean = sum(valid_gaps) / len(valid_gaps)
-                    variance = sum((x - mean) ** 2 for x in valid_gaps) / len(valid_gaps)
+    def get_D17_Pair_Spacing_Standard_Deviation(self):
+        """Calculate standard deviation of Pair_Spacing values on the macrocycle"""
+        D17_Pair_Spacing_Standard_Deviation = []
+        for spacing_by_atom_pair in tqdm(self.pair_spacings):
+            if spacing_by_atom_pair and len(spacing_by_atom_pair) >= 2 and any(spacing != float('inf') for spacing in spacing_by_atom_pair.values()):
+                # Filter out infinity values, consider only valid Pair_Spacing values
+                valid_pair_spacings = [spacing for spacing in spacing_by_atom_pair.values() if spacing != float('inf')]
+                if len(valid_pair_spacings) >= 2:
+                    mean = sum(valid_pair_spacings) / len(valid_pair_spacings)
+                    variance = sum((x - mean) ** 2 for x in valid_pair_spacings) / len(valid_pair_spacings)
                     std_dev = variance ** 0.5
-                    D17_Gap_Size_Standard_Deviation.append(std_dev)
+                    D17_Pair_Spacing_Standard_Deviation.append(std_dev)
                 else:
-                    D17_Gap_Size_Standard_Deviation.append(0)
+                    D17_Pair_Spacing_Standard_Deviation.append(0)
             else:
-                D17_Gap_Size_Standard_Deviation.append(0)
-        return D17_Gap_Size_Standard_Deviation
+                D17_Pair_Spacing_Standard_Deviation.append(0)
+        return D17_Pair_Spacing_Standard_Deviation
     
-    def get_D18_Gap_Size_Coefficient_of_Variation(self):
-        """Calculate coefficient of variation for Gap Sizes on the macrocycle"""
-        D18_Gap_Size_Coefficient_of_Variation = []
-        for gaps in tqdm(self.gap_sizes):
-            if gaps and len(gaps) >= 2 and any(gap != float('inf') for gap in gaps.values()):
-                # Filter out infinity values, consider only valid Gap Sizes
-                valid_gaps = [gap for gap in gaps.values() if gap != float('inf')]
-                if len(valid_gaps) >= 2:
-                    mean = sum(valid_gaps) / len(valid_gaps)
+    def get_D18_Pair_Spacing_Coefficient_of_Variation(self):
+        """Calculate coefficient of variation for Pair_Spacing values on the macrocycle"""
+        D18_Pair_Spacing_Coefficient_of_Variation = []
+        for spacing_by_atom_pair in tqdm(self.pair_spacings):
+            if spacing_by_atom_pair and len(spacing_by_atom_pair) >= 2 and any(spacing != float('inf') for spacing in spacing_by_atom_pair.values()):
+                # Filter out infinity values, consider only valid Pair_Spacing values
+                valid_pair_spacings = [spacing for spacing in spacing_by_atom_pair.values() if spacing != float('inf')]
+                if len(valid_pair_spacings) >= 2:
+                    mean = sum(valid_pair_spacings) / len(valid_pair_spacings)
                     if mean > 0:
-                        variance = sum((x - mean) ** 2 for x in valid_gaps) / len(valid_gaps)
+                        variance = sum((x - mean) ** 2 for x in valid_pair_spacings) / len(valid_pair_spacings)
                         std_dev = variance ** 0.5
                         cv = std_dev / mean
-                        D18_Gap_Size_Coefficient_of_Variation.append(cv)
+                        D18_Pair_Spacing_Coefficient_of_Variation.append(cv)
                     else:
-                        D18_Gap_Size_Coefficient_of_Variation.append(0)
+                        D18_Pair_Spacing_Coefficient_of_Variation.append(0)
                 else:
-                    D18_Gap_Size_Coefficient_of_Variation.append(0)
+                    D18_Pair_Spacing_Coefficient_of_Variation.append(0)
             else:
-                D18_Gap_Size_Coefficient_of_Variation.append(0)
-        return D18_Gap_Size_Coefficient_of_Variation
+                D18_Pair_Spacing_Coefficient_of_Variation.append(0)
+        return D18_Pair_Spacing_Coefficient_of_Variation
 
     def calculate_all_group_d(self):
         """Calculate all Group D descriptors and return as a DataFrame"""
@@ -443,11 +443,11 @@ class GroupD(MacrocycleCalculator):
           "D11_Mean_Substituent_Size": self.get_D11_Mean_Substituent_Size(),
           "D12_Substituent_Size_Standard_Deviation": self.get_D12_Substituent_Size_Standard_Deviation(),
           "D13_Substituent_Size_Coefficient_of_Variation": self.get_D13_Substituent_Size_Coefficient_of_Variation(),
-          "D14_Max_Gap_Size": self.get_D14_Max_Gap_Size(),
-          "D15_Min_Gap_Size": self.get_D15_Min_Gap_Size(),
-          "D16_Mean_Gap_Size": self.get_D16_Mean_Gap_Size(),
-          "D17_Gap_Size_Standard_Deviation": self.get_D17_Gap_Size_Standard_Deviation(),
-          "D18_Gap_Size_Coefficient_of_Variation": self.get_D18_Gap_Size_Coefficient_of_Variation(),
+          "D14_Max_Pair_Spacing": self.get_D14_Max_Pair_Spacing(),
+          "D15_Min_Pair_Spacing": self.get_D15_Min_Pair_Spacing(),
+          "D16_Mean_Pair_Spacing": self.get_D16_Mean_Pair_Spacing(),
+          "D17_Pair_Spacing_Standard_Deviation": self.get_D17_Pair_Spacing_Standard_Deviation(),
+          "D18_Pair_Spacing_Coefficient_of_Variation": self.get_D18_Pair_Spacing_Coefficient_of_Variation(),
 
 
         })

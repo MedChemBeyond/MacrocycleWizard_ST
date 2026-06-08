@@ -83,7 +83,7 @@ GROUP_INFO = {
         'name': 'Macrocycle Fragment Structural Descriptors',
         'category': 'Macrocycle Specific',
         'description': 'Characteristics of substituents attached to the macrocycle',
-        'details': 'Substituent Fsp3, flexibility, size statistics (max, min, mean, StdDev, CV), gap distributions',
+        'details': 'Substituent Fsp3, flexibility, size statistics (max, min, mean, StdDev, CV), Pair_Spacing distributions',
         'calculator': GroupD,
         'method': 'calculate_all_group_d',
         'descriptor_count': 18

@@ -103,7 +103,7 @@ st.markdown("""
 #- `D07_Normalised_Num_Sub_MRS`: Ratio of substituent count to macrocycle ring size
 #- `D08_Normalised_Num_Periph_MRS`: Ratio of peripheral atoms to macrocycle ring size
 #- `D09_Max_Substituent_Size`, `D10_Min_Substituent_Size`, `D11_Mean_Substituent_Size`, `D12_Substituent_Size_StdDev`, `D13_Substituent_Size_CV`: Statistical measures of substituent size (max, min, mean, StdDev, CV)
-#- `D14_Max_Gap_Size`, `D15_Min_Gap_Size`, `D16_Mean_Gap_Size`, `D17_Gap_Size_StdDev`, `D18_Gap_Size_CV`: Statistical measures of gap sizes between substituted positions (max, min, mean, StdDev, CV)
+#- `D14_Max_Pair_Spacing`, `D15_Min_Pair_Spacing`, `D16_Mean_Pair_Spacing`, `D17_Pair_Spacing_StdDev`, `D18_Pair_Spacing_CV`: Statistical measures of Pair_Spacing values between substituted positions (max, min, mean, StdDev, CV)
 #
 ##### Group E: Macrocycle Fragment Heteroatoms Descriptors
 #- `E01_SubHetero_over_SubHA`: Ratio of the number of heteroatoms in substituent over the overall heavy atoms in substituent
