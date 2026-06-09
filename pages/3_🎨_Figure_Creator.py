@@ -292,7 +292,7 @@ with tab1:
                 st.exception(e)
 
 with tab2:
-    st.subheader("Single Molecule onion Visualisation")
+    st.subheader("Single Molecule Onion Visualisation")
     st.write("Enter a SMILES string and click 'Visualise onions' to see different onion representations.")
     st.markdown("""
 <p>Example SMILES: '<b>[H][C@@]12[C@@H](C)C(=O)[C@H](C)C[C@@](C)(OC)[C@H](O[C@@H]3O[C@H](C)C[C@@H]([C@H]3O)N(C)C)[C@@H](C)C(=O)[C@@H](C)C(=O)O[C@H](CC)[C@@]1(C)OC(=O)N2CCCCN1C=NC(=C1)C1=CC=CN=C1</b>' (Telithromycin)</p>
@@ -301,17 +301,10 @@ with tab2:
     # Input for SMILES
     smiles_input = st.text_input("SMILES", placeholder="Enter SMILES representation of a molecule")
     
-    # Add checkbox for highlighting ring
-    #highlight_ring = st.checkbox("Highlight Macrocycle Ring", value=True, key="highlight_checkbox")
-    
     # Add button to trigger analysis with a unique key
     if st.button("Visualise onions", key="visualize_button"):
         if smiles_input:
             try:
-                # Create a temporary directory for images
-                import tempfile
-                temp_dir = tempfile.mkdtemp()
-                
                 # Analyze the onion
                 with st.spinner("Analyzing molecule structure..."):
                     onion_analyzer = OnionAnalyzer([smiles_input])
@@ -320,58 +313,78 @@ with tab2:
                 # Show results
                 st.success("Onion Analysis completed successfully.")
                 
-                # Show all onion types in columns
-                onion_types = [
-                    ("Original Molecule", smiles_input, False),  # Don't highlight original
-                    ("Macrocycle Ring", onion_results["Macrocycle_Ring_SMILES"][0], True),  # Highlight ring
-                    ("Peripheral Structure", onion_results["Macrocycle_Peripheral_SMILES"][0], False),
-                    ("Ring (Non-stripped)", onion_results["Macrocycle_Ring_SMILES_Nonstripped"][0], True),
+                onion_layers = [
+                    {
+                        "name": "Original Molecule",
+                        "column": "SMILES",
+                        "representation": smiles_input,
+                        "highlight_ring": True,
+                    },
+                    {
+                        "name": "Macrocycle Ring",
+                        "column": "Macrocycle_Ring_SMILES",
+                        "representation": onion_results.at[0, "Macrocycle_Ring_SMILES"],
+                        "highlight_ring": True,
+                    },
+                    {
+                        "name": "Peripheral Layer",
+                        "column": "Macrocycle_Peripheral_SMILES",
+                        "representation": onion_results.at[0, "Macrocycle_Peripheral_SMILES"],
+                        "highlight_ring": True,
+                    },
+                    {
+                        "name": "Alpha Atoms Layer",
+                        "column": "Macrocycle_Alpha_Atoms_SMILES",
+                        "representation": onion_results.at[0, "Macrocycle_Alpha_Atoms_SMILES"],
+                        "highlight_ring": True,
+                    },
+                    {
+                        "name": "Substituent Layer",
+                        "column": "Macrocycle_Substituent_SMILES",
+                        "representation": onion_results.at[0, "Macrocycle_Substituent_SMILES"],
+                        "highlight_ring": True,
+                    },
                 ]
                 
-                # Create tabs for different onions
-                onion_tabs = st.tabs([s[0] for s in onion_types])
+                with tempfile.TemporaryDirectory() as temp_dir:
+                    onion_tabs = st.tabs([layer["name"] for layer in onion_layers])
+                    
+                    for i, (onion_tab, layer) in enumerate(zip(onion_tabs, onion_layers)):
+                        with onion_tab:
+                            representation = layer["representation"]
+                            if pd.isna(representation):
+                                representation = ""
+                            representation = str(representation)
+                            
+                            st.write(f"**{layer['column']}:**")
+                            st.text(representation)
+                            
+                            if representation:
+                                try:
+                                    mol_id = f"onion_{i}"
+                                    visualizer = MoleculeVisualizer([representation])
+                                    visualizer.generate_png(
+                                        mol_ids=[mol_id],
+                                        output_dir=temp_dir,
+                                        highlight_ring=layer["highlight_ring"],
+                                        img_size=(600, 600),
+                                        legend_font_size=20
+                                    )
+                                    
+                                    img_path = os.path.join(temp_dir, f"{mol_id}.png")
+                                    
+                                    if os.path.exists(img_path):
+                                        st.image(img_path, caption=layer["name"], width=600)
+                                    else:
+                                        st.warning("Could not generate image for this onion layer.")
+                                except Exception as e:
+                                    st.error(f"Error generating image: {str(e)}")
+                                    import traceback
+                                    st.code(traceback.format_exc())
+                            else:
+                                st.info("No structure available for this onion layer.")
                 
-                # Process each onion type
-                for i, (tab, (name, smiles, should_highlight)) in enumerate(zip(onion_tabs, onion_types)):
-                    with tab:
-                        st.write(f"**{name}:**")
-                        st.text(smiles)
-                        
-                        if smiles:
-                            # Generate image
-                            try:
-                                mol_id = f"onion_{i}"
-                                
-
-                                visualizer = MoleculeVisualizer([smiles])
-                                
-                                
-                                #do_highlight = highlight_ring and should_highlight
-                        
-                                visualizer.generate_png(
-                                    mol_ids=[mol_id],
-                                    output_dir=temp_dir,
-                                    highlight_ring=True,
-                                    img_size=(600, 600),
-                                    legend_font_size=20
-                                )
-                                
-                                img_path = os.path.join(temp_dir, f"{mol_id}.png")
-                                
-                                # Display image
-                                if os.path.exists(img_path):
-                                    st.image(img_path, caption=name, width=600)
-                                else:
-                                    st.warning("Could not generate image for this onion type.")
-                            except Exception as e:
-                                st.error(f"Error generating image: {str(e)}")
-                                import traceback
-                                st.code(traceback.format_exc())
-                        else:
-                            st.info("No structure available for this onion type.")
-                
-                # Display the full DataFrame of SMILES
-                with st.expander("Show all SMILES"):
+                with st.expander("Show all Onion representations"):
                     st.dataframe(onion_results)
                     
                 # Allow download of results
