@@ -30,30 +30,35 @@ MERGED_TABLE_STYLES = """
 <style>
 .merged-markdown-table-wrapper {
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
-    margin: 1rem auto 1.5rem;
+    margin: 1rem 0 1.5rem;
+    padding-bottom: 0.25rem;
 }
 
 .merged-markdown-table {
     border-collapse: collapse;
-    margin-left: auto;
-    margin-right: auto;
-    width: auto;
+    margin-left: 0;
+    margin-right: 0;
+    table-layout: fixed;
+    width: 100%;
 }
 
 .merged-markdown-table th,
 .merged-markdown-table td {
     border: 1px solid #d8dee4;
     padding: 0.55rem 0.75rem;
-    text-align: center;
+    text-align: left;
     vertical-align: middle;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
     line-height: 1.35;
 }
 
 .merged-markdown-table th {
     background: #f6f8fa;
     font-weight: 600;
+    text-align: center;
 }
 
 .merged-markdown-table code {
@@ -61,6 +66,31 @@ MERGED_TABLE_STYLES = """
 }
 </style>
 """
+
+REFERENCE_LINKS = {
+    "Viarengo-Baker, 2021": "https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f",
+    "Cao et al., 2013": "https://academic.oup.com/bioinformatics/article/29/8/1092/233093",
+    "Ertl et al., 2020": "https://pubs.acs.org/doi/10.1021/acs.jmedchem.0c00754",
+    "Ertl et al., 2025": "https://www.sciencedirect.com/science/article/pii/S0223523425009432",
+    "Ertl, 2021": "https://chemrxiv.org/engage/chemrxiv/article-details/60c7558aee301c5479c7b1be",
+    "Feng et al, 2025": "https://www.nature.com/articles/s41597-024-04302-z",
+    "Kier 1989": "https://onlinelibrary.wiley.com/doi/abs/10.1002/qsar.19890080307",
+    "Baell et al., 2010": "https://pubs.acs.org/doi/10.1021/jm901137j",
+    "Brenk et al., 2008": "https://chemistry-europe.onlinelibrary.wiley.com/doi/10.1002/cmdc.200700139",
+    "Jadhav et al., 2010": "https://pubs.acs.org/doi/10.1021/jm901070c",
+    "Doveston et al., 2014": "https://pubs.rsc.org/en/content/articlelanding/2015/ob/c4ob02287d",
+}
+
+
+def _link_reference_citations(text):
+    for citation, url in REFERENCE_LINKS.items():
+        text = text.replace(f"({citation})", f"([{citation}]({url}))")
+        text = re.sub(
+            rf"(?<!\[)\b{re.escape(citation)}\b",
+            f"[{citation}]({url})",
+            text,
+        )
+    return text
 
 
 def _split_markdown_table_row(row):
@@ -77,6 +107,7 @@ def _format_table_cell(cell):
     if not cell:
         return "&nbsp;"
 
+    cell = _link_reference_citations(cell)
     cell = re.sub(r"\*{2,}(?=(?:\d+\.|[ivx]+\)|-|`|Note))", "<br>", cell)
     html = escape(cell)
     html = re.sub(
@@ -99,6 +130,16 @@ def _normalize_table_rows(rows, width):
             cells.extend([""] * (width - len(cells)))
         normalized_rows.append(cells[:width])
     return normalized_rows
+
+
+def _column_widths_for_table(headers):
+    if len(headers) == 5 and headers[0] == "MolDs ID":
+        return [360, 240, 520, 380, 760]
+    if len(headers) == 4 and headers[0] == "MolDs ID":
+        return [320, 240, 620, 360]
+    if len(headers) == 3:
+        return [220, 140, 380]
+    return [240] * len(headers)
 
 
 def _rowspans_for_duplicate_cells(rows):
@@ -132,11 +173,16 @@ def _rowspans_for_duplicate_cells(rows):
 def _markdown_table_to_html(table_lines):
     headers = _split_markdown_table_row(table_lines[0])
     body_rows = _normalize_table_rows(table_lines[2:], len(headers))
+    column_widths = _column_widths_for_table(headers)
+    table_min_width = sum(column_widths)
     spans, hidden = _rowspans_for_duplicate_cells(body_rows)
 
     html_lines = [
         '<div class="merged-markdown-table-wrapper">',
-        '<table class="merged-markdown-table">',
+        f'<table class="merged-markdown-table" style="min-width: {table_min_width}px;">',
+        "<colgroup>",
+        *[f'<col style="width: {width}px;">' for width in column_widths],
+        "</colgroup>",
         "<thead>",
         "<tr>",
     ]
@@ -397,9 +443,9 @@ st.markdown(_merge_markdown_tables("""
 #### Group J: Number of Common Functional Groups and Rings in General Macrocyclic Compound
 | MolDs ID                                      | MolDs Source                                                                                                   | Definition                                                                                                                                                                                                                                                                              | Original Definition, if Different | Calculation Details                                                           |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------- |
-| J01_PAINS_Count                               | General (Baell et al., 2010) DOI: 10.1021/jm901137j                                                            | Pan Assay Interference Compounds (PAINS) are molecules that display non-specific binding, leading to unwanted side effects and false positives in virtual screening.                                                                                                                    |                                   | Calculate with the RDKit package: `FilterCatalogParams.FilterCatalogs.PAINS`. |
-| J02_Brenk_Count                               | General (Brenk et al., 2008) DOI: 10.1002/cmdc.200700139                                                       | The Brenk filter removes molecules containing substructures with undesirable pharmacokinetics or toxicity. These include sulfates and phosphates that contribute to unfavourable pharmacokinetics, nitro groups which are mutagenic, and 2-halopyridines and thiols which are reactive. |                                   | Calculate with the RDKit package: `FilterCatalogParams.FilterCatalogs.BRENK`. |
-| J03_NIH_Count                                 | General (Jadhav et al., 2010) DOI: 10.1021/jm901070c<br>and<br>(Doveston et al., 2014) DOI: 10.1039/c4ob02287d | The NIH filter defines a list of functional groups with undesirable properties. These are split into reactive functionalities and medicinal chemistry exclusions.                                                                                                                       |                                   | Calculate with the RDKit package: `FilterCatalogParams.FilterCatalogs.NIH`.   |
+| J01_PAINS_Count                               |  (Baell et al., 2010)                                                                                   | Pan Assay Interference Compounds (PAINS) are molecules that display non-specific binding, leading to unwanted side effects and false positives in virtual screening.                                                                                                                    |                                   | Calculate with the RDKit package: `FilterCatalogParams.FilterCatalogs.PAINS`. |
+| J02_Brenk_Count                               |  (Brenk et al., 2008)                                                                                   | The Brenk filter removes molecules containing substructures with undesirable pharmacokinetics or toxicity. These include sulfates and phosphates that contribute to unfavourable pharmacokinetics, nitro groups which are mutagenic, and 2-halopyridines and thiols which are reactive. |                                   | Calculate with the RDKit package: `FilterCatalogParams.FilterCatalogs.BRENK`. |
+| J03_NIH_Count                                 |  (Jadhav et al., 2010)<br>and<br>(Doveston et al., 2014)                                                | The NIH filter defines a list of functional groups with undesirable properties. These are split into reactive functionalities and medicinal chemistry exclusions.                                                                                                                       |                                   | Calculate with the RDKit package: `FilterCatalogParams.FilterCatalogs.NIH`.   |
 | J04_Num_Alkyl_Groups - J24_Pyranose_Count     | (Ertl et al., 2020)                                                                                            | Most frequent functional groups according to (Ertl et al., 2020).                                                                                                                                                                                                                       |                                   | Count each functional group / frequent ring system by SMARTS.                 |
 | J25_Benzene_Count - J44_Tetrahydrofuran_Count | (Ertl et al., 2025)                                                                                            | Most frequent ring systems according to (Ertl et al., 2025).                                                                                                                                                                                                                            |                                   | Count each functional group / frequent ring system by SMARTS.                 |
 
