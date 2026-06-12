@@ -46,21 +46,20 @@ class GroupB(MacrocycleCalculator):
     
     def get_B02_Macrocycle_Fsp3_Ratio(self):
         B02_Macrocycle_Fsp3_Ratio = []
-        for mol, ring_mol_stripped, ring_size in tqdm(zip(self.mols, self.ring_mol_stripped, self.ring_size)):
-            if ring_size == 0 or ring_mol_stripped.GetNumAtoms() == 0:
+        for mol, ring_size in tqdm(zip(self.mols, self.ring_size)):
+            if ring_size == 0:
                 B02_Macrocycle_Fsp3_Ratio.append(0)
                 continue
-            
-            # Match the stripped ring back onto the original molecule
-            # to recover the atom indices in the original mol
-            match = mol.GetSubstructMatch(ring_mol_stripped)
-            if not match:
+
+            try:
+                _, atoms_ring = _get_macrocycle_ring_mol_2(mol)
+            except ValueError:
                 B02_Macrocycle_Fsp3_Ratio.append(0)
                 continue
-            
-            # Check hybridization in the ORIGINAL mol, not the stripped one
+
+            # Count hybridization on the original molecule so atom properties are preserved.
             mc_sp3_carbons = sum(
-                1 for orig_idx in match
+                1 for orig_idx in atoms_ring
                 if mol.GetAtomWithIdx(orig_idx).GetSymbol() == 'C'
                 and mol.GetAtomWithIdx(orig_idx).GetHybridization() == Chem.HybridizationType.SP3
             )
