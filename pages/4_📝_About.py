@@ -489,7 +489,7 @@ st.markdown(_merge_markdown_tables("""
 
 ---
 
-## Macrocycle Onion
+
 """), unsafe_allow_html=True)
 
 
