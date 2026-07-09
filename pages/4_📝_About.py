@@ -275,9 +275,11 @@ The **151** MolDs are divided into **11** groups:
 
 st.markdown(_merge_markdown_tables("""
 ## MolD Explanations
-            
+
+**For the details of each MolD, please refer to the supplementary information of [Feng et al., 2026](/)**
+                                   
 ### General Definitions:
-| MolDs ID                             | MolDs Source           | Definition                                                                                                                                                                                                              | Original Definition, if Different |
+| MolDs ID                             | MolDs Source           | Definition               ^                                                                                                                                                                                               | Original Definition, if Different |
 | ------------------------------------ | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Macrocycle_Ring_SMILES               | (Viarengo-Baker, 2021) | (Viarengo-Baker, 2021)                                                                                                                                                                                                  |                                   |
 | Macrocycle_Peripheral_SMILES         | (Viarengo-Baker, 2021) | (Viarengo-Baker, 2021)                                                                                                                                                                                                  |                                   |
@@ -486,9 +488,6 @@ st.markdown(_merge_markdown_tables("""
 | K08_Zagreb2   | New          | The topological and connectivity values of the macrocycle ring. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateZagreb2()`.   |
 
 ---
-
-## Macrocycle Onion
-"""), unsafe_allow_html=True)   
 
 
 
