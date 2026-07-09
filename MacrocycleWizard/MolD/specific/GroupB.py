@@ -78,7 +78,9 @@ class GroupB(MacrocycleCalculator):
             mol_copy = Chem.Mol(mol)  
             _, atoms_ring = _get_macrocycle_ring_mol_2(mol_copy)
 
-            all_chiral_centers = Chem.FindMolChiralCenters(mol_copy)
+            all_chiral_centers = Chem.FindMolChiralCenters(
+                mol_copy, includeUnassigned=True, useLegacyImplementation=False
+            )
 
             # Original version: only count carbon chiral centers in the ring
             # carbon_chiral_centers_in_ring = []
@@ -89,6 +91,7 @@ class GroupB(MacrocycleCalculator):
             # num_carbon_chiral_centers = len(carbon_chiral_centers_in_ring)
 
             # Modified version: count all chiral centers in the ring, not limited to carbon atoms
+
             chiral_centers_in_ring = []
             for atom_idx, chirality in all_chiral_centers:
                 if atom_idx in atoms_ring:
@@ -106,7 +109,6 @@ class GroupB(MacrocycleCalculator):
             B03_Ring_Chiral_Centre_Normalised.append(chiral_centers_normalised)
 
         return B03_Ring_Chiral_Centre_Normalised
-    
 
     def get_B04_Ring_Complexity_Carbon(self):
         """

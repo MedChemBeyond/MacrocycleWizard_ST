@@ -400,7 +400,8 @@ class GroupH(MacrocycleCalculator):
             chiral_centers = Chem.FindMolChiralCenters(
                 mol,
                 includeUnassigned=True,
-                includeCIP=True
+                includeCIP=True,
+                useLegacyImplementation=False
             )
             num_chiral_centers = len(chiral_centers)
             chiral_centers_normalized = (num_chiral_centers + 1) / (self.HA[i] + 1)
