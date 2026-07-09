@@ -24,7 +24,7 @@ mc4dd_path = root_dir / "figures" / "mc4dd.jpg"
 dbmss_path = root_dir / "figures" / "dbmss.png"
 eu_logo_path = root_dir / "figures" / "eu-logo.jpg"
 onion_path = root_dir / "figures" / "onion.png"
-
+pair_path = root_dir / "figures" / "Pair_Spacing_and_Size.png"
 
 MERGED_TABLE_STYLES = """
 <style>
@@ -354,7 +354,14 @@ st.markdown(_merge_markdown_tables("""
 | D16_Mean_Pair_Spacing                              | (Viarengo-Baker, 2021), MolD No.74 | The number of macrocyclic heavy atoms of each fragment pair.                                                   | Whitty's definition measures the distance between consecutive, neighboring substituents around the ring.                                                                          | 1. Identify the main macrocycle ring and fragment attachment sites, including both substituents and HA=1 peripheral groups.**2. Record the connected macrocycle atoms and remove duplicated attachment positions using `atom.GetNeighbors()` and `atom.GetIdx()`.**3. Build a graph of the macrocycle ring using ring atoms as nodes and ring bonds as edges.**4. Calculate the shortest path between every pair of attachment sites on the ring using `nx.shortest_path()`.**5. Define the gap size as the shortest-path bond distance minus 1, then calculate the maximum, minimum, mean, standard deviation, and coefficient of variation of all valid gap sizes. |
 | D17_Pair_Spacing_Standard_Deviation                | (Viarengo-Baker, 2021), MolD No.75 | The number of macrocyclic heavy atoms of each fragment pair.                                                   | Whitty's definition measures the distance between consecutive, neighboring substituents around the ring.                                                                          | 1. Identify the main macrocycle ring and fragment attachment sites, including both substituents and HA=1 peripheral groups.**2. Record the connected macrocycle atoms and remove duplicated attachment positions using `atom.GetNeighbors()` and `atom.GetIdx()`.**3. Build a graph of the macrocycle ring using ring atoms as nodes and ring bonds as edges.**4. Calculate the shortest path between every pair of attachment sites on the ring using `nx.shortest_path()`.**5. Define the gap size as the shortest-path bond distance minus 1, then calculate the maximum, minimum, mean, standard deviation, and coefficient of variation of all valid gap sizes. |
 | D18_Pair_Spacing_Coefficient_of_Variation          | New in the project                 | The number of macrocyclic heavy atoms of each fragment pair.                                                   | Whitty's definition measures the distance between consecutive, neighboring substituents around the ring.                                                                          | 1. Identify the main macrocycle ring and fragment attachment sites, including both substituents and HA=1 peripheral groups.**2. Record the connected macrocycle atoms and remove duplicated attachment positions using `atom.GetNeighbors()` and `atom.GetIdx()`.**3. Build a graph of the macrocycle ring using ring atoms as nodes and ring bonds as edges.**4. Calculate the shortest path between every pair of attachment sites on the ring using `nx.shortest_path()`.**5. Define the gap size as the shortest-path bond distance minus 1, then calculate the maximum, minimum, mean, standard deviation, and coefficient of variation of all valid gap sizes. |
+"""), unsafe_allow_html=True)
 
+if pair_path.exists():
+    st.image(str(pair_path), use_column_width=True)
+else:
+    st.error("Missing Pair_Spacing_and_Size.png")
+
+st.markdown(_merge_markdown_tables("""
 
 #### Group E: Macrocycle Fragment Heteroatoms Descriptors
 | MolDs ID                                                   | MolDs Source                       | Definition                         | Original Definition, if Different | Calculation Details                                                                                                                                                          |
