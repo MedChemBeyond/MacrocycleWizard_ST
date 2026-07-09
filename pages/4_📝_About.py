@@ -25,6 +25,7 @@ dbmss_path = root_dir / "figures" / "dbmss.png"
 eu_logo_path = root_dir / "figures" / "eu-logo.jpg"
 onion_path = root_dir / "figures" / "onion.png"
 pair_path = root_dir / "figures" / "Pair_Spacing_and_Size.png"
+interaction_path = root_dir / "figures" / "interaction.png"
 
 MERGED_TABLE_STYLES = """
 <style>
@@ -286,6 +287,14 @@ st.markdown(_merge_markdown_tables("""
 | Macrocycle_Alpha_Atoms_SMARTS_Simple | New                    | SMARTS of macrocycle alpha atoms. Both macrocycle ring atoms and alpha atoms are used for SMARTS searching.                                                                                                             |                                   |
 | **For Description Only:**                                                                                                                                                                                                                                                                                                   |
 | Macrocycle Fragment                  | New                    | Peripheral + substituent, i.e., all atom groups attached to the macrocycle ring, regardless of whether they contain only one heavy atom or more than one heavy atom.                                                    | (Not shown in the calculation)    |
+"""), unsafe_allow_html=True)
+
+if onion_path.exists():
+    st.image(str(onion_path), use_column_width=True)
+else:
+    st.error("Missing onion.png")
+
+st.markdown(_merge_markdown_tables("""
 
 ### Basic Descriptors
 
@@ -393,6 +402,14 @@ st.markdown(_merge_markdown_tables("""
 | F04_Bridge_Ring_in_Macrocycle_Ring_Ratio     | New                                | Count of ring(s) that make a bridge ring with the MC, normalised by the macrocycle ring size. The condition might be:**i) A ring that has three or more atoms in common with the main ring, i.e., MC.**ii) A ring that has two atoms in common with the main ring, but the two atoms are not adjacent on the main ring. |                                                                                                                                                                                                                                                 | 1. Find chemically relevant rings in the molecule, then define the largest ring as the main macrocycle ring.**2. For each other ring, find the atoms shared with the macrocycle using `set(ring).intersection(main_ring_atoms)`.**3. Count the ring as a bridge ring if it shares three or more atoms with the macrocycle.**4. If the ring shares exactly two atoms, check whether these atoms are directly bonded using `mol.GetBonds()` and `bond.GetBeginAtomIdx()` / `bond.GetEndAtomIdx()`; count it only when the two atoms are not adjacent.**5. Calculate the bridge-ring ratio as:**`Bridge Ring in Macrocycle Ring Ratio = number of bridge rings / macrocycle ring size`                                             |
 | F05_Bridge_Atom_in_Macrocycle_Ring_Ratio     | New                                | The number of atom(s) that make a bridge ring, as defined in F04                                                                                                                                                                                                                                                            |                                                                                                                                                                                                                                                 | 1. Identify bridge rings using the same rule as F04: rings sharing three or more macrocycle atoms, or sharing two non-adjacent macrocycle atoms.**2. For each bridge ring, collect all atoms that are also part of the main macrocycle using `set(ring).intersection(macrocycle_atoms)`.**3. Count these shared macrocycle atoms as bridge atoms, including bridgehead atoms.**4. Calculate the bridge-atom ratio as:**`Bridge Atom in Macrocycle Ring Ratio = number of macrocycle bridge atoms / macrocycle ring size`                                                                                                                                                                                                          |
 | F06_Restricted_Bond_in_Macrocycle_Ring_Ratio | (Viarengo-Baker, 2021) | MolD No.82                                                                                                                                                                                                                                                                                          |                                                                                                                                                                                                                                                 | 1. Count bonds in the macrocycle that are rigidified:**- Bonds that are part of a ring fusion**- Bridge bonds**- Amide bonds**- Double, triple, and aromatic bonds**2. Add them together and divide by the macrocycle ring size.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+"""), unsafe_allow_html=True)
+
+if interaction_path.exists():
+    st.image(str(interaction_path), use_column_width=True)
+else:
+    st.error("Missing interaction.png")
+
+st.markdown(_merge_markdown_tables("""
 
 
 #### Group G: Macrocycle Ring Topological and Connectivity Descriptors
