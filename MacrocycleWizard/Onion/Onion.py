@@ -214,6 +214,29 @@ class OnionAnalyzer(MacrocycleCalculator):
 
         return f"[{symbol}{hyb_str}]"
 
+    @staticmethod
+    def _layer_bond_symbol(bond):
+        """
+        Bond token for a bond of the shared kekulized layer molecule.
+
+        This mirrors the token RDKit's SMILES/SMARTS writer would emit on its
+        own, so that passing an explicit ``bondSymbols`` list (needed to force
+        the macrocycle-ring-to-alpha-atom bonds to '-') does not erase the
+        macrocycle ring double/triple bond information.
+
+        Single bonds stay implicit, exactly like the default writer.
+        """
+        bond_type = bond.GetBondType()
+
+        if bond_type == Chem.BondType.DOUBLE:
+            return "="
+        if bond_type == Chem.BondType.TRIPLE:
+            return "#"
+        if bond_type == Chem.BondType.AROMATIC:
+            return ":"
+
+        return ""
+
     def get_macrocycle_ring_smiles(self):
         """
         Macrocycle Ring SMILES, first layer.
@@ -524,11 +547,18 @@ class OnionAnalyzer(MacrocycleCalculator):
                         atom = smarts_mol.GetAtomWithIdx(idx)
                         atom_symbols[idx] = atom.GetSymbol()
 
+                # ``bondSymbols`` replaces RDKit's own bond tokens instead of
+                # only overriding the ones that are set, so every bond needs
+                # its regular token here. Otherwise the empty default would
+                # silently drop the macrocycle ring double bonds (they would be
+                # written as nothing instead of "=").
                 bond_symbols = [""] * smarts_mol.GetNumBonds()
 
                 for bond in smarts_mol.GetBonds():
                     begin = bond.GetBeginAtomIdx()
                     end = bond.GetEndAtomIdx()
+
+                    bond_symbols[bond.GetIdx()] = self._layer_bond_symbol(bond)
 
                     if begin not in atoms_to_use or end not in atoms_to_use:
                         continue
