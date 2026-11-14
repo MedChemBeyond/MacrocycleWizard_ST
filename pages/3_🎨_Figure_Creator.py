@@ -112,7 +112,13 @@ with tab1:
             highlight_ring = st.checkbox(
                 "Highlight macrocycle ring",
                 value=False,
-                help="Highlight the macrocycle ring structure in red/pink"
+                help="Highlight the macrocycle ring with a soft peach halo"
+            )
+            color_atoms = st.checkbox(
+                "Colour heteroatoms",
+                value=False,
+                help="Colour heteroatom labels (O red, N blue, S yellow, ...). "
+                     "Unchecked: all-black labels, as in ChemDraw."
             )
 
         with col5:
@@ -178,7 +184,8 @@ with tab1:
                             output_dir=output_dir,
                             highlight_ring=highlight_ring,
                             img_size=img_size,
-                            legend_font_size=legend_font_size
+                            legend_font_size=legend_font_size,
+                            color_atoms=color_atoms
                         )
                         file_extension = "png"
 
@@ -188,7 +195,8 @@ with tab1:
                             output_dir=output_dir,
                             highlight_ring=highlight_ring,
                             img_size=img_size,
-                            legend_font_size=legend_font_size
+                            legend_font_size=legend_font_size,
+                            color_atoms=color_atoms
                         )
                         file_extension = "svg"
 
@@ -198,7 +206,8 @@ with tab1:
                             output_dir=output_dir,
                             highlight_ring=highlight_ring,
                             img_size=img_size,
-                            legend_font_size=legend_font_size
+                            legend_font_size=legend_font_size,
+                            color_atoms=color_atoms
                         )
                         file_extension = None  # Will handle both formats
 

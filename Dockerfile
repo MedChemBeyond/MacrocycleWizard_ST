@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y \
     libxi6 \
     libgl1 \
     libglib2.0-0 \
+    fonts-liberation \
     git \
     curl \
     build-essential \
