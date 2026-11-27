@@ -16,7 +16,7 @@ from rdkit.Chem import (
     rdFMCS, rdmolops, Descriptors, FragmentOnBonds
 )
 
-from rdkit.Chem.Draw import IPythonConsole, rdMolDraw2D
+from rdkit.Chem.Draw import rdMolDraw2D
 from rdkit.Chem.Lipinski import HeavyAtomCount, NumHAcceptors, NumHDonors
 from rdkit.Chem.Descriptors import ExactMolWt, TPSA
 from rdkit.Chem.Crippen import MolLogP
