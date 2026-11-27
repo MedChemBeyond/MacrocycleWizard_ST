@@ -17,8 +17,8 @@ class GroupI(MacrocycleCalculator):
     def get_I01_Heteroatom_to_Heavy_Atom_Ratio(self):
         I01_Heteroatom_to_Heavy_Atom_Ratio = []
         for mol, ha in tqdm(zip(self.mols, self.HA)):
-            hetero_atmo = Chem.rdMolDescriptors.CalcNumHeteroatoms(mol)
-            hetero_atmo_ratio = hetero_atmo / ha
+            hetero_atmo = Chem.rdMolDescriptors.CalcNumHeteroatoms(mol) if mol is not None else 0
+            hetero_atmo_ratio = hetero_atmo / ha if ha > 0 else 0.0
             I01_Heteroatom_to_Heavy_Atom_Ratio.append(hetero_atmo_ratio)
         return I01_Heteroatom_to_Heavy_Atom_Ratio
     
@@ -47,9 +47,9 @@ class GroupI(MacrocycleCalculator):
         """
         I03_Total_Oxygen_to_Heavy_Atom_Ratio = []
         for mol, ha in tqdm(zip(self.mols, self.HA)):
-            atoms = mol.GetAtoms()
+            atoms = mol.GetAtoms() if mol is not None else []
             Oxygen = sum(1 for atom in atoms if atom.GetAtomicNum() == 8)
-            oxygen_ratio = Oxygen / ha
+            oxygen_ratio = Oxygen / ha if ha > 0 else 0.0
             I03_Total_Oxygen_to_Heavy_Atom_Ratio.append(oxygen_ratio)
         return I03_Total_Oxygen_to_Heavy_Atom_Ratio
     
@@ -59,9 +59,9 @@ class GroupI(MacrocycleCalculator):
         """
         I04_Total_Nitrogen_to_Heavy_Atom_Ratio = []
         for mol, ha in tqdm(zip(self.mols, self.HA)):
-            atoms = mol.GetAtoms()
+            atoms = mol.GetAtoms() if mol is not None else []
             Nitrogen = sum(1 for atom in atoms if atom.GetAtomicNum() == 7)
-            nitrogen_ratio = Nitrogen / ha
+            nitrogen_ratio = Nitrogen / ha if ha > 0 else 0.0
             I04_Total_Nitrogen_to_Heavy_Atom_Ratio.append(nitrogen_ratio)
         return I04_Total_Nitrogen_to_Heavy_Atom_Ratio
     
@@ -71,9 +71,9 @@ class GroupI(MacrocycleCalculator):
         """
         I05_Total_Sulfur_to_Heavy_Atom_Ratio = []
         for mol, ha in tqdm(zip(self.mols, self.HA)):
-            atoms = mol.GetAtoms()
+            atoms = mol.GetAtoms() if mol is not None else []
             Sulfur = sum(1 for atom in atoms if atom.GetAtomicNum() == 16)
-            sulfur_ratio = Sulfur / ha
+            sulfur_ratio = Sulfur / ha if ha > 0 else 0.0
             I05_Total_Sulfur_to_Heavy_Atom_Ratio.append(sulfur_ratio)
         return I05_Total_Sulfur_to_Heavy_Atom_Ratio
     
@@ -83,9 +83,9 @@ class GroupI(MacrocycleCalculator):
         """
         I06_Total_Phosphorus_to_Heavy_Atom_Ratio = []
         for mol, ha in tqdm(zip(self.mols, self.HA)):
-            atoms = mol.GetAtoms()
+            atoms = mol.GetAtoms() if mol is not None else []
             Phosphorus = sum(1 for atom in atoms if atom.GetAtomicNum() == 15)
-            phosphorus_ratio = Phosphorus / ha
+            phosphorus_ratio = Phosphorus / ha if ha > 0 else 0.0
             I06_Total_Phosphorus_to_Heavy_Atom_Ratio.append(phosphorus_ratio)
         return I06_Total_Phosphorus_to_Heavy_Atom_Ratio
     
@@ -99,11 +99,11 @@ class GroupI(MacrocycleCalculator):
         excluded_atoms = {1, 6, 7, 8, 9, 15, 16, 17}
         
         for mol, ha in tqdm(zip(self.mols, self.HA)):
-            atoms = mol.GetAtoms()
+            atoms = mol.GetAtoms() if mol is not None else []
             # Count atoms that are NOT in the excluded set
             other_heteroatoms = sum(1 for atom in atoms 
                                    if atom.GetAtomicNum() not in excluded_atoms)
-            other_heteroatom_ratio = other_heteroatoms / ha
+            other_heteroatom_ratio = other_heteroatoms / ha if ha > 0 else 0.0
             I07_Other_Heteroatom_to_Heavy_Atom_Ratio.append(other_heteroatom_ratio)
         
         return I07_Other_Heteroatom_to_Heavy_Atom_Ratio

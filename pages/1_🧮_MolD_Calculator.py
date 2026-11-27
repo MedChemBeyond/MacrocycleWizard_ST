@@ -21,12 +21,7 @@ from MacrocycleWizard.MolD.general.GroupI import GroupI
 from MacrocycleWizard.MolD.general.GroupJ import GroupJ
 from MacrocycleWizard.MolD.general.GroupK import GroupK
 
-if 'page_config_set' not in st.session_state:
-    try:
-        st.set_page_config(page_title='MolD Calculator', page_icon='🧮', layout="wide", initial_sidebar_state="auto", menu_items=None)
-        st.session_state['page_config_set'] = True
-    except:
-        pass
+st.set_page_config(page_title='MolD Calculator', page_icon='🧮', layout="wide", initial_sidebar_state="auto", menu_items=None)
 
 st.title("🧮 MolD Calculator")
 st.info("""
@@ -163,52 +158,100 @@ def get_group_color(category):
     else:  # General
         return '#888888'  # Grey
 
+def _run_selected_groups_batch(smiles_list, selected_groups, progress_bar=None, status_text=None):
+    results = {}
+    total_groups = len(selected_groups)
+
+    for i, group_name in enumerate(selected_groups):
+        group_info = GROUP_INFO[group_name]
+        if status_text is not None:
+            status_text.text(f"Calculating {group_name} ({group_info['descriptor_count']} descriptors)...")
+
+        calculator_class = group_info['calculator']
+        method_name = group_info['method']
+
+        calculator = calculator_class(smiles_list)
+        result_df = getattr(calculator, method_name)()
+        results[group_name] = result_df.reset_index(drop=True)
+
+        if progress_bar is not None:
+            progress_bar.progress((i + 1) / total_groups)
+
+    if len(results) == 1:
+        return list(results.values())[0]
+    return pd.concat(list(results.values()), axis=1)
+
+
+def _calculate_rows_with_skip(row_items, selected_groups, id_col="ID"):
+    smiles_list = [str(row['SMILES']) for _, row in row_items]
+    try:
+        batch_df = _run_selected_groups_batch(smiles_list, selected_groups)
+        return {
+            row_index: batch_df.iloc[pos].to_dict()
+            for pos, (row_index, _) in enumerate(row_items)
+        }, []
+    except Exception as error:
+        if len(row_items) == 1:
+            row_index, row = row_items[0]
+            mol_id = row[id_col] if (id_col in row.index and pd.notna(row[id_col])) else row_index + 1
+            return {row_index: {}}, [{
+                "Row": row_index + 1,
+                "ID": mol_id,
+                "SMILES": row['SMILES'],
+                "Reason": str(error),
+            }]
+
+        mid = len(row_items) // 2
+        left_res, left_err = _calculate_rows_with_skip(row_items[:mid], selected_groups, id_col=id_col)
+        right_res, right_err = _calculate_rows_with_skip(row_items[mid:], selected_groups, id_col=id_col)
+        left_res.update(right_res)
+        return left_res, left_err + right_err
+
+
 def calculate_selected_groups(df, selected_groups):
-    """Calculate descriptors for selected groups"""
+    """Calculate descriptors for selected groups, skipping failing molecules and reporting them."""
     if 'SMILES' not in df.columns:
         st.error("The CSV file must contain a 'SMILES' column.")
-        return None
-    
+        return None, []
+
+    progress_bar = st.progress(0)
+    status_text = st.empty()
+
     try:
-        # Create progress bar
-        progress_bar = st.progress(0)
-        status_text = st.empty()
-        
         status_text.text("Initializing calculations...")
-        smiles_list = df['SMILES'].tolist()
-        
-        results = {}
-        total_groups = len(selected_groups)
-        
-        for i, group_name in enumerate(selected_groups):
-            progress = (i + 1) / total_groups
-            group_info = GROUP_INFO[group_name]
-            status_text.text(f"Calculating {group_name} ({group_info['descriptor_count']} descriptors)...")
-            
-            # Get group information
-            calculator_class = group_info['calculator']
-            method_name = group_info['method']
-            
-            # Initialize calculator and run calculation
-            calculator = calculator_class(smiles_list)
-            result_df = getattr(calculator, method_name)()
-            
-            results[group_name] = result_df
-            progress_bar.progress(progress)
-        
-        # Combine all results
-        if len(results) == 1:
-            final_result = list(results.values())[0]
-        else:
-            final_result = pd.concat(list(results.values()), axis=1)
-        
+        smiles_list = df['SMILES'].astype(str).tolist()
+
+        # Fast path: calculate full batch at once
+        try:
+            final_result = _run_selected_groups_batch(
+                smiles_list, selected_groups, progress_bar=progress_bar, status_text=status_text
+            )
+            final_result.index = df.index
+            return final_result, []
+        except Exception:
+            # Fallback: isolate and skip failing molecules while keeping all valid ones
+            status_text.text("Error detected in batch; isolating and skipping problematic molecule(s)...")
+            progress_bar.progress(0.5)
+            row_items = list(df.iterrows())
+            result_by_index, errors = _calculate_rows_with_skip(row_items, selected_groups)
+
+            descriptor_columns = next(
+                (list(row_dict.keys()) for row_dict in result_by_index.values() if row_dict),
+                None,
+            )
+            if descriptor_columns is None:
+                return pd.DataFrame(index=df.index), errors
+
+            ordered_rows = [
+                {col: result_by_index.get(idx, {}).get(col, pd.NA) for col in descriptor_columns}
+                for idx in df.index
+            ]
+            final_result = pd.DataFrame(ordered_rows, index=df.index, columns=descriptor_columns)
+            progress_bar.progress(1.0)
+            return final_result, errors
+    finally:
         progress_bar.empty()
         status_text.empty()
-        return final_result
-    
-    except Exception as e:
-        st.error(f"An error occurred during calculation: {str(e)}")
-        return None
 
 # Check if data is loaded
 if 'data' not in st.session_state:
@@ -233,12 +276,59 @@ st.subheader("📋 Select Descriptor Groups to Calculate")
 tab1, tab2, tab3, tab4 = st.tabs(["📊 All Groups", "🟦 Basic", "🟩 Macrocycle Specific", "⬜️General"])
 
 # Initialize session state with default selection A-G
-if 'selected_groups' not in st.session_state:
-    # Default selection: Group A through Group G
-    st.session_state['selected_groups'] = ['Group A', 'Group B', 'Group C', 'Group D', 'Group E', 'Group F', 'Group G']
+ALL_GROUP_NAMES = list(GROUP_INFO.keys())
+DEFAULT_GROUPS = ['Group A', 'Group B', 'Group C', 'Group D', 'Group E', 'Group F', 'Group G']
 
-# Use a set to avoid duplicates, then convert to list
-selected_groups_set = set()
+
+def _cat_prefix(category):
+    if category == 'Basic':
+        return 'basic'
+    if category == 'Macrocycle Specific':
+        return 'specific'
+    return 'general'
+
+
+def _sync_group_checkboxes(group_name, checked):
+    selected = set(st.session_state.get('selected_groups', DEFAULT_GROUPS))
+    if checked:
+        selected.add(group_name)
+    else:
+        selected.discard(group_name)
+    st.session_state['selected_groups'] = [g for g in ALL_GROUP_NAMES if g in selected]
+    st.session_state[f"checkbox_all_{group_name}"] = checked
+    cat = _cat_prefix(GROUP_INFO[group_name]['category'])
+    st.session_state[f"checkbox_{cat}_{group_name}"] = checked
+
+
+def _on_checkbox_change(group_name, source_key):
+    _sync_group_checkboxes(group_name, bool(st.session_state.get(source_key, False)))
+
+
+def _set_all_groups(checked):
+    st.session_state['selected_groups'] = list(ALL_GROUP_NAMES) if checked else []
+    for g in ALL_GROUP_NAMES:
+        st.session_state[f"checkbox_all_{g}"] = checked
+        cat = _cat_prefix(GROUP_INFO[g]['category'])
+        st.session_state[f"checkbox_{cat}_{g}"] = checked
+
+
+def _rerun():
+    if hasattr(st, "rerun"):
+        st.rerun()
+    else:
+        st.experimental_rerun()
+
+
+if 'selected_groups' not in st.session_state:
+    st.session_state['selected_groups'] = list(DEFAULT_GROUPS)
+
+for _g in ALL_GROUP_NAMES:
+    _is_checked = _g in st.session_state['selected_groups']
+    if f"checkbox_all_{_g}" not in st.session_state:
+        st.session_state[f"checkbox_all_{_g}"] = _is_checked
+    _cat = _cat_prefix(GROUP_INFO[_g]['category'])
+    if f"checkbox_{_cat}_{_g}" not in st.session_state:
+        st.session_state[f"checkbox_{_cat}_{_g}"] = _is_checked
 
 with tab1:
     st.write("**All Available Groups (151 total descriptors):**")
@@ -246,13 +336,13 @@ with tab1:
     
     with col1:
         if st.button("🔲 Select All Groups", key="select_all_main"):
-            st.session_state['selected_groups'] = list(GROUP_INFO.keys())
-            st.experimental_rerun()
+            _set_all_groups(True)
+            _rerun()
     
     with col2:
         if st.button("🔳 Clear All Selections", key="clear_all_main"):
-            st.session_state['selected_groups'] = []
-            st.experimental_rerun()
+            _set_all_groups(False)
+            _rerun()
     
     for group_name, group_info in GROUP_INFO.items():
         checkbox_key = f"checkbox_all_{group_name}"
@@ -261,12 +351,11 @@ with tab1:
         is_selected = st.checkbox(
             f"**{group_name}** ({group_info['descriptor_count']} descriptors): {group_info['name']}", 
             key=checkbox_key,
-            value=group_name in st.session_state['selected_groups']
+            on_change=_on_checkbox_change,
+            args=(group_name, checkbox_key),
         )
         
         if is_selected:
-            selected_groups_set.add(group_name)
-            # Display description with color coding
             st.markdown(f"<p style='color: {color}; margin-left: 20px;'>📝 {group_info['description']}</p>", unsafe_allow_html=True)
             with st.expander(f"ℹ️ Details about {group_name}"):
                 st.write(group_info['details'])
@@ -281,11 +370,11 @@ with tab2:
             is_selected = st.checkbox(
                 f"**{group_name}** ({group_info['descriptor_count']} descriptors): {group_info['name']}", 
                 key=checkbox_key,
-                value=group_name in st.session_state['selected_groups']
+                on_change=_on_checkbox_change,
+                args=(group_name, checkbox_key),
             )
             
             if is_selected:
-                selected_groups_set.add(group_name)
                 st.markdown(f"<p style='color: {color}; margin-left: 20px;'>📝 {group_info['description']}</p>", unsafe_allow_html=True)
                 with st.expander(f"ℹ️ Details"):
                     st.write(group_info['details'])
@@ -300,11 +389,11 @@ with tab3:
             is_selected = st.checkbox(
                 f"**{group_name}** ({group_info['descriptor_count']} descriptors): {group_info['name']}", 
                 key=checkbox_key,
-                value=group_name in st.session_state['selected_groups']
+                on_change=_on_checkbox_change,
+                args=(group_name, checkbox_key),
             )
             
             if is_selected:
-                selected_groups_set.add(group_name)
                 st.markdown(f"<p style='color: {color}; margin-left: 20px;'>📝 {group_info['description']}</p>", unsafe_allow_html=True)
                 with st.expander(f"ℹ️ Details"):
                     st.write(group_info['details'])
@@ -319,20 +408,16 @@ with tab4:
             is_selected = st.checkbox(
                 f"**{group_name}** ({group_info['descriptor_count']} descriptors): {group_info['name']}", 
                 key=checkbox_key,
-                value=group_name in st.session_state['selected_groups']
+                on_change=_on_checkbox_change,
+                args=(group_name, checkbox_key),
             )
             
             if is_selected:
-                selected_groups_set.add(group_name)
                 st.markdown(f"<p style='color: {color}; margin-left: 20px;'>📝 {group_info['description']}</p>", unsafe_allow_html=True)
                 with st.expander(f"ℹ️ Details"):
                     st.write(group_info['details'])
 
-# Convert set to sorted list to maintain order
-selected_groups = sorted(list(selected_groups_set), key=lambda x: list(GROUP_INFO.keys()).index(x))
-
-# Update session state
-st.session_state['selected_groups'] = selected_groups
+selected_groups = [g for g in ALL_GROUP_NAMES if g in st.session_state['selected_groups']]
 
 # Display selection summary
 st.markdown("---")
@@ -355,54 +440,71 @@ if selected_groups:
     # Calculate button
     if st.button(f"🚀 Calculate {len(selected_groups)} Group(s) ({total_descriptors} Descriptors)"):
         with st.spinner(f"Calculating {total_descriptors} descriptors from {len(selected_groups)} group(s)..."):
-            results = calculate_selected_groups(df, selected_groups)
+            results, calc_errors = calculate_selected_groups(df, selected_groups)
             
             if results is not None:
                 # Store results in session state
                 st.session_state['calculation_results'] = results
-                st.session_state['calculated_groups'] = selected_groups
-                
-                # Display success message
-                st.success(f"✅ Successfully calculated {results.shape[1]} descriptors from {len(selected_groups)} group(s)!")
-                
-                # Combine with original data
-                combined_data = pd.concat([df, results], axis=1)
-                st.session_state['combined_results'] = combined_data
-                
-                # Display results summary
-                st.subheader("📈 Results Summary")
-                col1, col2, col3 = st.columns(3)
-                with col1:
-                    st.metric("Original Columns", df.shape[1])
-                with col2:
-                    st.metric("New Descriptors", results.shape[1])
-                with col3:
-                    st.metric("Total Columns", combined_data.shape[1])
-                
-                # Breakdown by group
-                with st.expander("📊 Descriptor Breakdown by Group"):
-                    for group in selected_groups:
-                        color = get_group_color(GROUP_INFO[group]['category'])
-                        st.markdown(f"<p style='color: {color};'><b>{group}</b>: {GROUP_INFO[group]['descriptor_count']} descriptors - {GROUP_INFO[group]['name']}</p>", unsafe_allow_html=True)
-                
-                # Download button
-                filename = f"mold_results_{uploaded_file.name}" if uploaded_file else "mold_results.csv"
-                st.download_button(
-                    label=f"📥 Download Results ({combined_data.shape[1]} columns)",
-                    data=combined_data.to_csv(index=False),
-                    file_name=filename,
-                    mime="text/csv"
-                )
-                
-                # Display results preview
-                st.subheader("📋 Results Preview")
-                st.dataframe(combined_data.head())
-                
-                # Show detailed results in an expander
-                with st.expander("🔍 View Full Results"):
-                    st.dataframe(combined_data)
+                st.session_state['calculated_groups'] = list(selected_groups)
+                st.session_state['calculation_errors'] = calc_errors
+                st.session_state['combined_results'] = pd.concat([df, results], axis=1)
 else:
     st.warning("⚠️ Please select at least one descriptor group to calculate.")
+
+# Persist results display outside button block so downloading does not clear the view
+if 'calculation_results' in st.session_state and 'combined_results' in st.session_state:
+    results = st.session_state['calculation_results']
+    combined_data = st.session_state['combined_results']
+    calc_groups = st.session_state.get('calculated_groups', [])
+    calc_errors = st.session_state.get('calculation_errors', [])
+
+    succeeded_count = len(df) - len(calc_errors)
+    if calc_errors:
+        st.warning(
+            f"⚠️ Skipped {len(calc_errors)} molecule(s) due to calculation errors. "
+            f"Successfully calculated {results.shape[1]} descriptors for {succeeded_count}/{len(df)} molecule(s)."
+        )
+        errors_df = pd.DataFrame(calc_errors)
+        with st.expander(f"📋 View Skipped Molecules Report ({len(calc_errors)} error(s))", expanded=True):
+            st.dataframe(errors_df)
+            err_filename = f"mold_skipped_report_{uploaded_file.name}" if uploaded_file else "mold_skipped_report.csv"
+            st.download_button(
+                label="📥 Download Skipped Molecules Report (CSV)",
+                data=errors_df.to_csv(index=False),
+                file_name=err_filename,
+                mime="text/csv",
+                key="download_mold_error_report",
+            )
+    else:
+        st.success(f"✅ Successfully calculated {results.shape[1]} descriptors from {len(calc_groups)} group(s)!")
+
+    st.subheader("📈 Results Summary")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("Original Columns", df.shape[1])
+    with col2:
+        st.metric("New Descriptors", results.shape[1])
+    with col3:
+        st.metric("Total Columns", combined_data.shape[1])
+
+    with st.expander("📊 Descriptor Breakdown by Group"):
+        for group in calc_groups:
+            color = get_group_color(GROUP_INFO[group]['category'])
+            st.markdown(f"<p style='color: {color};'><b>{group}</b>: {GROUP_INFO[group]['descriptor_count']} descriptors - {GROUP_INFO[group]['name']}</p>", unsafe_allow_html=True)
+
+    filename = f"mold_results_{uploaded_file.name}" if uploaded_file else "mold_results.csv"
+    st.download_button(
+        label=f"📥 Download Results ({combined_data.shape[1]} columns)",
+        data=combined_data.to_csv(index=False),
+        file_name=filename,
+        mime="text/csv"
+    )
+
+    st.subheader("📋 Results Preview")
+    st.dataframe(combined_data.head())
+
+    with st.expander("🔍 View Full Results"):
+        st.dataframe(combined_data)
 
 # Footer
 st.markdown("---")

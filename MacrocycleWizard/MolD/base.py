@@ -44,11 +44,16 @@ def standardise(smiles):
 
 ## Get Macrocycle's Ring
 def _get_macrocycle_ring_mol(mol, strip=False):
+    if mol is None:
+        return None
     mol = Chem.Mol(mol) # Make a copy
     Chem.RemoveStereochemistry(mol) 
     Chem.Kekulize(mol, clearAromaticFlags=True)
     ri = mol.GetRingInfo()
-    atoms_ring = max(ri.AtomRings(), key=len)
+    atom_rings = ri.AtomRings()
+    if not atom_rings:
+        return None
+    atoms_ring = max(atom_rings, key=len)
     if strip:
         macrocycle_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=list(atoms_ring))
     else:
@@ -57,6 +62,8 @@ def _get_macrocycle_ring_mol(mol, strip=False):
         atoms_to_use = list(atoms_ring) + [m[0] for m in matches]
         macrocycle_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=atoms_to_use)
     macrocycle_mol = Chem.MolFromSmiles(macrocycle_smiles)
+    if macrocycle_mol is None:
+        return None
     # In some cases, the macrocycle fragment may be disconnected due to the presence of substituents. 
     # We need to ensure we get the largest connected component as the macrocycle ring.
     mol_frags = rdmolops.GetMolFrags(macrocycle_mol, asMols=True) 
@@ -64,12 +71,16 @@ def _get_macrocycle_ring_mol(mol, strip=False):
     return largest_mol
 
 def _get_macrocycle_ring_mol_2(mol, strip=True):
-
+    if mol is None:
+        return None, ()
     mol = Chem.Mol(mol)
     Chem.RemoveStereochemistry(mol)
     Chem.Kekulize(mol, clearAromaticFlags=True)
     ri = mol.GetRingInfo()
-    atoms_ring = max(ri.AtomRings(), key=len)
+    atom_rings = ri.AtomRings()
+    if not atom_rings:
+        return None, ()
+    atoms_ring = max(atom_rings, key=len)
     
     if strip:
         macrocycle_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=list(atoms_ring))
@@ -80,13 +91,19 @@ def _get_macrocycle_ring_mol_2(mol, strip=True):
         macrocycle_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=atoms_to_use)
     
     macrocycle_mol = Chem.MolFromSmiles(macrocycle_smiles)
+    if macrocycle_mol is None:
+        return None, ()
     mol_frags = rdmolops.GetMolFrags(macrocycle_mol, asMols=True)
     largest_mol = max(mol_frags, default=macrocycle_mol, key=lambda m: m.GetNumAtoms())
     return largest_mol, atoms_ring  # Return both
 
 def _get_R_fragment_from_macrocycle(mol):
     R_fragments = []
+    if mol is None:
+        return R_fragments
     macrocycle_mol, macrocycle_atoms = _get_macrocycle_ring_mol_2(mol)
+    if not macrocycle_atoms:
+        return R_fragments
     remaining_atoms = [a.GetIdx() for a in mol.GetAtoms() if a.GetIdx() not in macrocycle_atoms]
     
     if remaining_atoms:
@@ -111,12 +128,16 @@ def _get_R_fragment_from_macrocycle(mol):
 
 
 def _get_macrocycle_ring_size(mol):
-    #Chem.Kekulize(mol,clearAromaticFlags=True)
-    macrocycle_mol = _get_macrocycle_ring_mol(mol)
-    ring_size_count = macrocycle_mol.GetNumBonds()
-    return ring_size_count
+    if mol is None:
+        return 0
+    atom_rings = mol.GetRingInfo().AtomRings()
+    if not atom_rings:
+        return 0
+    return len(max(atom_rings, key=len))
 
 def _get_heavy_atom_count(mol):
+    if mol is None:
+        return 0
     heavy_atom_count = mol.GetNumHeavyAtoms()
     return heavy_atom_count
 
@@ -291,20 +312,19 @@ def _identify_bridge_rings(mol, chem_rings):
 
 
 def _count_bridge_atoms_in_macrocycle(mol, macrocycle_atoms, bridge_rings):
-    bridge_atoms = set()
+    bridge_atoms_in_macrocycle = set()
     bridge_head_atoms = set()
     
     for ring in bridge_rings:
         ring_atoms = set(ring)
-        # Find bridge head atoms (common atoms between ring and macrocycle)
-        heads = ring_atoms.intersection(macrocycle_atoms)
-        bridge_head_atoms.update(heads)
-        
-        # Add all ring atoms to the bridge atoms set
-        bridge_atoms.update(ring_atoms)
-    
-    # Get bridge atoms that are part of the macrocycle
-    bridge_atoms_in_macrocycle = bridge_atoms.intersection(macrocycle_atoms)
+        shared = ring_atoms.intersection(macrocycle_atoms)
+        outside = ring_atoms - macrocycle_atoms
+        bridge_atoms_in_macrocycle.update(shared)
+        # Bridgehead atoms are shared atoms directly bonded to non-macrocycle atoms of the bridge ring
+        for atom_idx in shared:
+            atom = mol.GetAtomWithIdx(atom_idx)
+            if any(nb.GetIdx() in outside for nb in atom.GetNeighbors()):
+                bridge_head_atoms.add(atom_idx)
     
     return bridge_atoms_in_macrocycle, bridge_head_atoms
 
@@ -403,13 +423,16 @@ class MacrocycleCalculator:
             self.mols = [Chem.MolFromSmiles(smi) for smi in self.smiles]
             self.ring_mol = [_get_macrocycle_ring_mol(mol, strip=False) for mol in tqdm(self.mols)]
             self.ring_mol_stripped = [_get_macrocycle_ring_mol(mol, strip=True) for mol in tqdm(self.mols)]
-            self.ring_size = [mol.GetNumBonds() for mol in tqdm(self.ring_mol_stripped)]
+            self.ring_size = [mol.GetNumBonds() if mol is not None else 0 for mol in tqdm(self.ring_mol_stripped)]
             self.fragment_smiles = [_get_R_fragment_from_macrocycle(mol) for mol in tqdm(self.mols)]
             self.HA = [_get_heavy_atom_count(mol) for mol in tqdm(self.mols)]
             
             self.pair_spacings = []
             for mol in tqdm(self.mols):
                 _, macrocycle_atoms = _get_macrocycle_ring_mol_2(mol)
+                if mol is None or not macrocycle_atoms:
+                    self.pair_spacings.append({})
+                    continue
                 connection_atoms = []
                 for atom_idx in range(mol.GetNumAtoms()):
                     if atom_idx not in macrocycle_atoms:

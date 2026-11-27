@@ -14,14 +14,15 @@ import pandas as pd
 class GroupC(MacrocycleCalculator):
     def _get_sub_amide_count_for_mol(self, mol):
         macrocycle_mol = self.ring_mol[self.mols.index(mol)]
-        free_amide_count = self._get_free_amide_count_for_mol(mol)
-        all_amide_smart = Chem.MolFromSmarts('[#6](=[#8])-[#7]-[#6]')
-        all_amide_count = len(macrocycle_mol.GetSubstructMatches(all_amide_smart))
-        sub_amide_count = (all_amide_count - free_amide_count) / 2
-        return sub_amide_count
+        if macrocycle_mol is None:
+            return 0
+        sub_amide_smart = Chem.MolFromSmarts('[#6](=[#8])-[#7;H0]')
+        return len(macrocycle_mol.GetSubstructMatches(sub_amide_smart))
     
     def _get_free_amide_count_for_mol(self, mol):
         macrocycle_mol = self.ring_mol[self.mols.index(mol)]
+        if macrocycle_mol is None:
+            return 0
         free_amide_smart = Chem.MolFromSmarts('[Nh][CX3]=[O]')
         return len(macrocycle_mol.GetSubstructMatches(free_amide_smart))
     
@@ -39,6 +40,9 @@ class GroupC(MacrocycleCalculator):
     def get_C01_Ring_Heteroatom_Ratio(self):
         C01_Ring_Heteroatom_Ratio = []
         for ring_mol,ring_size in tqdm(zip(self.ring_mol_stripped, self.ring_size)):
+            if ring_mol is None or ring_size <= 0:
+                C01_Ring_Heteroatom_Ratio.append(0.0)
+                continue
             hetero_atmo = Chem.rdMolDescriptors.CalcNumHeteroatoms(ring_mol)
             hetero_atmo_normalised = hetero_atmo/ring_size
             C01_Ring_Heteroatom_Ratio.append(hetero_atmo_normalised)
@@ -48,6 +52,9 @@ class GroupC(MacrocycleCalculator):
         """The ratio of oxygen atoms in the macrocycle ring to ring size in the molecule"""
         C02_Ring_Oxygen_Ratio = []
         for ring_mol, ring_size in tqdm(zip(self.ring_mol_stripped, self.ring_size)):
+            if ring_mol is None or ring_size <= 0:
+                C02_Ring_Oxygen_Ratio.append(0.0)
+                continue
             atoms = ring_mol.GetAtoms()
             Ring_Oxygen = sum(1 for atom in atoms if atom.GetAtomicNum() == 8)  # 8是氧的原子序数
             oxygen_normalised = Ring_Oxygen / ring_size
@@ -58,6 +65,9 @@ class GroupC(MacrocycleCalculator):
         """The ratio of nitrogen atoms in the macrocycle ring to ring size in the molecule"""
         C03_Ring_Nitrogen_Ratio = []
         for ring_mol, ring_size in tqdm(zip(self.ring_mol_stripped, self.ring_size)):
+            if ring_mol is None or ring_size <= 0:
+                C03_Ring_Nitrogen_Ratio.append(0.0)
+                continue
             atoms = ring_mol.GetAtoms()
             Ring_Nitrogen = sum(1 for atom in atoms if atom.GetAtomicNum() == 7)  # 7是氮的原子序数
             nitrogen_normalised = Ring_Nitrogen / ring_size
@@ -68,6 +78,9 @@ class GroupC(MacrocycleCalculator):
         """The ratio of sulfur atoms in the macrocycle ring to ring size in the molecule"""
         C04_Ring_Sulfur_Ratio = []
         for ring_mol, ring_size in tqdm(zip(self.ring_mol_stripped, self.ring_size)):
+            if ring_mol is None or ring_size <= 0:
+                C04_Ring_Sulfur_Ratio.append(0.0)
+                continue
             atoms = ring_mol.GetAtoms()
             Ring_Sulfur = sum(1 for atom in atoms if atom.GetAtomicNum() == 16)  # 16是硫的原子序数
             sulfur_normalised = Ring_Sulfur / ring_size
@@ -78,6 +91,9 @@ class GroupC(MacrocycleCalculator):
         """Calculate the ratio of N atoms in ring over O atoms in Ring"""
         C05_Ring_Nitrogen_to_Oxygen_Ratio = []
         for ring_mol in tqdm(self.ring_mol_stripped):
+            if ring_mol is None:
+                C05_Ring_Nitrogen_to_Oxygen_Ratio.append(1.0)
+                continue
             atoms = ring_mol.GetAtoms()
             Ring_Nitrogen = sum(1 for atom in atoms if atom.GetAtomicNum() == 7)  # 7是氮的原子序数
             Ring_Oxygen = sum(1 for atom in atoms if atom.GetAtomicNum() == 8)  # 8是氧的原子序数
@@ -88,27 +104,18 @@ class GroupC(MacrocycleCalculator):
     def get_C06_Free_Amide_Count(self):
         C06_Free_Amide_Count = []
         for mol in tqdm(self.mols):
-            macrocycle_mol = self.ring_mol[self.mols.index(mol)]
-            free_amide_smart = Chem.MolFromSmarts('[Nh][CX3]=[O]')
-            free_amide_count = len(macrocycle_mol.GetSubstructMatches(free_amide_smart))
-            C06_Free_Amide_Count.append(free_amide_count)
+            C06_Free_Amide_Count.append(self._get_free_amide_count_for_mol(mol))
         return C06_Free_Amide_Count
 
     def get_C07_Substituent_Amide_Count(self):
         C07_Substituent_Amide_Count = []
         for mol in tqdm(self.mols):
-            macrocycle_mol = self.ring_mol[self.mols.index(mol)]
-            free_amide_count = self._get_free_amide_count_for_mol(mol)
-            all_amide_smart = Chem.MolFromSmarts('[#6](=[#8])-[#7]-[#6]')
-            all_amide_count = len(macrocycle_mol.GetSubstructMatches(all_amide_smart))
-            sub_amide_count = (all_amide_count - free_amide_count) / 2
-            C07_Substituent_Amide_Count.append(sub_amide_count)
+            C07_Substituent_Amide_Count.append(self._get_sub_amide_count_for_mol(mol))
         return C07_Substituent_Amide_Count
 
     def get_C08_Overall_Amide_Count(self):
         C08_Overall_Amide_Count = []
         for mol in tqdm(self.mols):
-            macrocycle_mol = self.ring_mol[self.mols.index(mol)]
             free_amide_count = self._get_free_amide_count_for_mol(mol)
             sub_amide_count = self._get_sub_amide_count_for_mol(mol)
             overall_amide_count = free_amide_count + sub_amide_count
@@ -120,7 +127,7 @@ class GroupC(MacrocycleCalculator):
         for MRS, mol in enumerate(tqdm(self.mols)):
             free_amide_count = self._get_free_amide_count_for_mol(mol)
             ring_size = self.ring_size[MRS]  # 直接使用预计算的 ring_size
-            free_amide_ratio = free_amide_count * 3 / ring_size
+            free_amide_ratio = (free_amide_count * 3 / ring_size) if ring_size > 0 else 0.0
             C09_Macrocycle_Free_Amide_Ratio.append(free_amide_ratio)
         return C09_Macrocycle_Free_Amide_Ratio
     

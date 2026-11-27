@@ -62,7 +62,8 @@ class GroupD(MacrocycleCalculator):
                         if frag_heavy_atoms == 1:
                             peripheral_count += 1
 
-                subFlexibility = (Descriptors.NumRotatableBonds(mol)+1)/(ha-ring_size-peripheral_count+1)
+                denom = ha - ring_size - peripheral_count + 1
+                subFlexibility = (Descriptors.NumRotatableBonds(mol) + 1) / denom if (mol is not None and denom > 0) else 0.0
                 D02_Substituent_Flexibility_Ratio.append(subFlexibility)
 
             return D02_Substituent_Flexibility_Ratio
@@ -431,7 +432,7 @@ class GroupD(MacrocycleCalculator):
         results = pd.DataFrame({
 
           "D01_Substituent_Fsp3_Ratio": self.get_D01_Substituent_Fsp3_Ratio(),
-          "D02_Substituent_Flexibility_Ratio_Ring": self.get_D02_Substituent_Flexibility_Ratio(),
+          "D02_Substituent_Flexibility_Ratio": self.get_D02_Substituent_Flexibility_Ratio(),
           "D03_Fragment_Rigid_Bond": self.get_D03_Fragment_Rigid_Bond(),
           "D04_Large_Substituent_Count": self.get_D04_Large_Substituent_Count(),
           "D05_Small_Substituent_Count": self.get_D05_Small_Substituent_Count(),

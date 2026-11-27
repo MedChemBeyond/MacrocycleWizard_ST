@@ -18,7 +18,7 @@ class GroupK(MacrocycleCalculator):
         """
         K01_Weiner = []
         for mol in tqdm(self.mols):
-            weiner = topology.CalculateWeiner(mol)
+            weiner = topology.CalculateWeiner(mol) if mol is not None else None
             K01_Weiner.append(weiner)
         return K01_Weiner
     
@@ -28,7 +28,7 @@ class GroupK(MacrocycleCalculator):
         """
         K02_Harary = []
         for mol in tqdm(self.mols):
-            harary = topology.CalculateHarary(mol)
+            harary = topology.CalculateHarary(mol) if mol is not None else None
             K02_Harary.append(harary)
         return K02_Harary
     
@@ -38,7 +38,7 @@ class GroupK(MacrocycleCalculator):
         """
         K03_Balaban = []
         for mol in tqdm(self.mols):
-            balaban = topology.CalculateBalaban(mol)
+            balaban = topology.CalculateBalaban(mol) if mol is not None else None
             K03_Balaban.append(balaban)
         return K03_Balaban
     
@@ -48,7 +48,7 @@ class GroupK(MacrocycleCalculator):
         """
         K04_BertzCT = []
         for mol in tqdm(self.mols):
-            bertz_ct = topology.CalculateBertzCT(mol)
+            bertz_ct = topology.CalculateBertzCT(mol) if mol is not None else None
             K04_BertzCT.append(bertz_ct)
         return K04_BertzCT
     
@@ -58,7 +58,7 @@ class GroupK(MacrocycleCalculator):
         """
         K05_Xu = []
         for mol in tqdm(self.mols):
-            xu_index = topology.CalculateXuIndex(mol)
+            xu_index = topology.CalculateXuIndex(mol) if mol is not None else None
             K05_Xu.append(xu_index)
         return K05_Xu
     
@@ -68,7 +68,7 @@ class GroupK(MacrocycleCalculator):
         """
         K06_Petitjean = []
         for mol in tqdm(self.mols):
-            petitjean = topology.CalculatePetitjean(mol)
+            petitjean = topology.CalculatePetitjean(mol) if mol is not None else None
             K06_Petitjean.append(petitjean)
         return K06_Petitjean
     
@@ -78,7 +78,7 @@ class GroupK(MacrocycleCalculator):
         """
         K07_Zagreb1 = []
         for mol in tqdm(self.mols):
-            zagreb1 = topology.CalculateZagreb1(mol)
+            zagreb1 = topology.CalculateZagreb1(mol) if mol is not None else None
             K07_Zagreb1.append(zagreb1)
         return K07_Zagreb1
     
@@ -88,7 +88,7 @@ class GroupK(MacrocycleCalculator):
         """
         K08_Zagreb2 = []
         for mol in tqdm(self.mols):
-            zagreb2 = topology.CalculateZagreb2(mol)
+            zagreb2 = topology.CalculateZagreb2(mol) if mol is not None else None
             K08_Zagreb2.append(zagreb2)
         return K08_Zagreb2
     

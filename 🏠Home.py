@@ -5,29 +5,14 @@ from rdkit.Chem import AllChem
 import warnings
 warnings.filterwarnings("ignore")
 
-# Import the ring size calculation function from base.py
-def _get_macrocycle_ring_mol(mol, strip=False):
-    mol = Chem.Mol(mol) # Make a copy
-    Chem.RemoveStereochemistry(mol) 
-    Chem.Kekulize(mol, clearAromaticFlags=True)
-    ri = mol.GetRingInfo()
-    atoms_ring = max(ri.AtomRings(), key=len)
-    if strip:
-        macrocycle_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=list(atoms_ring))
-    else:
-        query = Chem.MolFromSmarts('[!#1;!#7]~[R]*')
-        matches = mol.GetSubstructMatches(query)
-        atoms_to_use = list(atoms_ring) + [m[0] for m in matches]
-        macrocycle_smiles = AllChem.MolFragmentToSmiles(mol, atomsToUse=atoms_to_use)
-    macrocycle_mol = Chem.MolFromSmiles(macrocycle_smiles)
-    mol_frags = Chem.rdmolops.GetMolFrags(macrocycle_mol, asMols=True)
-    largest_mol = max(mol_frags, default=macrocycle_mol, key=lambda m: m.GetNumAtoms())
-    return largest_mol
-
 def _get_macrocycle_ring_size(mol):
-    macrocycle_mol = _get_macrocycle_ring_mol(mol)
-    ring_size_count = macrocycle_mol.GetNumBonds()
-    return ring_size_count
+    if mol is None:
+        return 0
+    ri = mol.GetRingInfo()
+    atom_rings = ri.AtomRings()
+    if not atom_rings:
+        return 0
+    return len(max(atom_rings, key=len))
 
 # Define the layout of the app
 st.set_page_config(page_title='Macrocycle Wizard', page_icon="🧙", layout="wide", initial_sidebar_state="auto", menu_items=None)
@@ -41,15 +26,15 @@ st.markdown("""
     This web application is designed to assist you in the analysis of macrocyclic compounds. 
     It provides a user-friendly interface for generating and visualizing macrocycles based on your input.
     The functionality includes:
-    - **🧮 Molecular Descriptor(MolD) Calculator**: You can calculate ~ 150 MolDs of a macrocyclic compounds.
-    - **🧅 Macrocycle Onion**: You can get the SMILES structures of a macrocyclic compound using [*Macrocycle Onion*](/About#macrocycle-onion) theroy we purposed.
-    - **🎨 Figure Creator**: You can create PNG or SVG images of the macrocyclic compounds and [*Macrocycle Onion*](/About#macrocycle-onion) sturctures.
+    - **🧮 Molecular Descriptor (MolD) Calculator**: You can calculate 151 MolDs of macrocyclic compounds.
+    - **🧅 Macrocycle Onion**: You can get the SMILES and SMARTS structures of a macrocyclic compound using the [*Macrocycle Onion*](/About#macrocycle-onion) theory we proposed.
+    - **🎨 Figure Creator**: You can create PNG or SVG images of the macrocyclic compounds and [*Macrocycle Onion*](/About#macrocycle-onion) structures.
     """)
 
 # Add file uploader to the main page
 st.header("Data Upload")
 
-uploaded_file = st.file_uploader("Upload CSV file with 'ID' and 'SMILES' columns, ⏬ download [test file](https://github.com/MedChemBeyond/MacrocycleWizard_ST/blob/bfde219c025d4b145364d9e976d79a1621468152/Test.csv) as template.", type=["csv"], key="file_uploader")
+uploaded_file = st.file_uploader("Upload CSV file with 'ID' and 'SMILES' columns, ⏬ download [test file](https://github.com/MedChemBeyond/MacrocycleWizard_ST/blob/main/Test_small.csv) as template.", type=["csv"], key="file_uploader")
 st.markdown("""
             ⚠️We suggest refreshing the page if you want to upload a new file.\n
             ⚠️If your dataset is large (>10,000 rows), please try to split it into smaller files to ensure smooth processing or use the [python package](https://github.com/MedChemBeyond/MacrocycleWizard) instead.
@@ -61,7 +46,7 @@ if uploaded_file is not None and ('previous_file' not in st.session_state or st.
     st.session_state['previous_file'] = uploaded_file.name
     
     # Clear any previous results when a new file is uploaded
-    for key in ['scaffold_results', 'combined_results', 'data']:
+    for key in ['scaffold_results', 'combined_results', 'onion_results', 'onion_combined_results', 'onion_errors', 'calculation_results', 'calculated_groups', 'calculation_errors', 'fig_zip_cache', 'data']:
         if key in st.session_state:
             del st.session_state[key]
 
@@ -74,6 +59,8 @@ if uploaded_file is not None:
         # Data validation checks
         validation_passed = True
         error_messages = []
+        non_macrocycles = []
+        invalid_smiles = []
         
         # Check 1: Verify required columns exist
         required_columns = ['ID', 'SMILES']
@@ -82,14 +69,13 @@ if uploaded_file is not None:
         if missing_columns:
             validation_passed = False
             error_messages.append(f"❌ Missing required columns: {', '.join(missing_columns)}")
-            #error_messages.append(f"Available columns: {', '.join(df.columns.tolist())}")
+        elif df.empty:
+            validation_passed = False
+            error_messages.append("❌ The uploaded CSV file contains no rows.")
         
         if validation_passed:
             # Check 2: Verify all molecules are macrocycles (ring_size >= 12)
             st.info("🔍 Checking if all molecules are macrocycles (ring size ≥ 12)...")
-            
-            non_macrocycles = []
-            invalid_smiles = []
             
             progress_bar = st.progress(0)
             total_rows = len(df)
@@ -101,14 +87,17 @@ if uploaded_file is not None:
                 molecule_id = row['ID']
                 
                 try:
-                    mol = Chem.MolFromSmiles(smiles)
+                    if pd.isna(smiles) or str(smiles).strip() == "":
+                        invalid_smiles.append(f"The molecule id: 【{molecule_id}】  (empty SMILES)")
+                        continue
+                    mol = Chem.MolFromSmiles(str(smiles))
                     if mol is None:
                         invalid_smiles.append(f"The molecule id: 【{molecule_id}】  (invalid SMILES: {smiles})")
                         continue
                     
                     ring_size = _get_macrocycle_ring_size(mol)
                     if ring_size < 12:
-                        non_macrocycles.append(f"The molecule id: 【{molecule_id}】  is not a macrocycle")
+                        non_macrocycles.append(f"The molecule id: 【{molecule_id}】  is not a macrocycle (largest ring size: {ring_size})")
                 except Exception as e:
                     invalid_smiles.append(f"{molecule_id} (error: {str(e)})")
             

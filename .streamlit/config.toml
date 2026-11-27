@@ -4,5 +4,5 @@ toolbarMode = "viewer"
 
 
 
-[sever]
+[server]
 maxUploadSize = 1024

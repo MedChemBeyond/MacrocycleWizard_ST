@@ -181,7 +181,7 @@ class GroupJ(MacrocycleCalculator):
 
     def get_J08_Aliphatic_Alcohol_Count(self):
         J08_Aliphatic_Alcohol_Count = []
-        aliphatic_alcohol_pattern = self._mol_from_smarts('[OX2H][#6;!a]')
+        aliphatic_alcohol_pattern = self._mol_from_smarts('[OX2H][CX4;!a]')
 
         for mol in tqdm(self.mols):
             J08_Aliphatic_Alcohol_Count.append(
@@ -281,7 +281,7 @@ class GroupJ(MacrocycleCalculator):
 
     def get_J15_Ester_Count(self):
         J15_Ester_Count = []
-        ester_pattern = self._mol_from_smarts('[CX3](=O)[OX2][#6]')
+        ester_pattern = self._mol_from_smarts('[#6][CX3](=O)[OX2][#6]')
 
         for mol in tqdm(self.mols):
             J15_Ester_Count.append(

@@ -59,7 +59,8 @@ class GroupA(MacrocycleCalculator):
     def get_A08_Kier_Index(self):
         A08_Kier_Index = []
         for mol in tqdm(self.mols):
-            kier_index = Descriptors.Kappa1(mol)*Descriptors.Kappa2(mol)/Descriptors.HeavyAtomCount(mol)
+            ha = Descriptors.HeavyAtomCount(mol) if mol is not None else 0
+            kier_index = (Descriptors.Kappa1(mol) * Descriptors.Kappa2(mol) / ha) if ha > 0 else 0.0
             A08_Kier_Index.append(kier_index)
         return A08_Kier_Index
     

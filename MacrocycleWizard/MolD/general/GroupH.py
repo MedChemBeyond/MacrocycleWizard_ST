@@ -404,7 +404,7 @@ class GroupH(MacrocycleCalculator):
                 useLegacyImplementation=False
             )
             num_chiral_centers = len(chiral_centers)
-            chiral_centers_normalized = (num_chiral_centers) / (self.HA[i])
+            chiral_centers_normalized = (num_chiral_centers / self.HA[i]) if self.HA[i] > 0 else 0.0
             H16_Chiral_Centre_to_Heavy_Atom_Ratio.append(chiral_centers_normalized)
         return H16_Chiral_Centre_to_Heavy_Atom_Ratio
     

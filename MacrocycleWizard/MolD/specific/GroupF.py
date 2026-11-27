@@ -70,10 +70,7 @@ class GroupF(MacrocycleCalculator):
                 for frag_smi in fragments:
                     frag_mol = Chem.MolFromSmiles(frag_smi)
                     if frag_mol:
-                        frag_ring_info = frag_mol.GetRingInfo()
-                        for atom in frag_mol.GetAtoms():
-                            if frag_ring_info.NumAtomRings(atom.GetIdx()) >= 2:
-                                substituent_bridgehead += 1
+                        substituent_bridgehead += rdMolDescriptors.CalcNumBridgeheadAtoms(frag_mol)
             macrocycle_bridgehead = max(0, total_bridgehead - substituent_bridgehead)
             bridgehead_atom_in_macrocycle_ring_ratio = macrocycle_bridgehead / ring_size if ring_size > 0 else 0
             F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio.append(bridgehead_atom_in_macrocycle_ring_ratio)
@@ -229,12 +226,12 @@ class GroupF(MacrocycleCalculator):
         """Calculate all Group f descriptors and return as a DataFrame"""
         results = pd.DataFrame({
 
-          "F01_Spiro_atom_Normalised": self.get_F01_Spiro_Atom_in_Macrocycle_Ring_Ratio(),
-          "F02_Fused_bond_Normalised": self.get_F02_Fused_Bond_in_Macrocycle_Ring_Ratio(),
-          "F03_Bridgehead_atoms_Normalised": self.get_F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio(),
-          "F04_Bridge_Rings_Normalised": self.get_F04_Bridge_Ring_in_Macrocycle_Ring_Ratio(),
-          "F05_Bridge_Atoms_Normalised": self.get_F05_Bridge_Atom_in_Macrocycle_Ring_Ratio(),
-          "F06_Restricted_Fraction": self.get_F06_Restricted_Bond_in_Macrocycle_Ring_Ratio(),
+          "F01_Spiro_Atom_in_Macrocycle_Ring_Ratio": self.get_F01_Spiro_Atom_in_Macrocycle_Ring_Ratio(),
+          "F02_Fused_Bond_in_Macrocycle_Ring_Ratio": self.get_F02_Fused_Bond_in_Macrocycle_Ring_Ratio(),
+          "F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio": self.get_F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio(),
+          "F04_Bridge_Ring_in_Macrocycle_Ring_Ratio": self.get_F04_Bridge_Ring_in_Macrocycle_Ring_Ratio(),
+          "F05_Bridge_Atom_in_Macrocycle_Ring_Ratio": self.get_F05_Bridge_Atom_in_Macrocycle_Ring_Ratio(),
+          "F06_Restricted_Bond_in_Macrocycle_Ring_Ratio": self.get_F06_Restricted_Bond_in_Macrocycle_Ring_Ratio(),
 
         })
         return results

@@ -15,14 +15,15 @@ import pandas as pd
 class GroupB(MacrocycleCalculator):
     def _get_sub_amide_count_for_mol(self, mol):
         macrocycle_mol = self.ring_mol[self.mols.index(mol)]
-        free_amide_count = self._get_free_amide_count_for_mol(mol)
-        all_amide_smart = Chem.MolFromSmarts('[#6](=[#8])-[#7]-[#6]')
-        all_amide_count = len(macrocycle_mol.GetSubstructMatches(all_amide_smart))
-        sub_amide_count = (all_amide_count - free_amide_count) / 2
-        return sub_amide_count
+        if macrocycle_mol is None:
+            return 0
+        sub_amide_smart = Chem.MolFromSmarts('[#6](=[#8])-[#7;H0]')
+        return len(macrocycle_mol.GetSubstructMatches(sub_amide_smart))
     
     def _get_free_amide_count_for_mol(self, mol):
         macrocycle_mol = self.ring_mol[self.mols.index(mol)]
+        if macrocycle_mol is None:
+            return 0
         free_amide_smart = Chem.MolFromSmarts('[Nh][CX3]=[O]')
         return len(macrocycle_mol.GetSubstructMatches(free_amide_smart))
     
@@ -40,7 +41,7 @@ class GroupB(MacrocycleCalculator):
     def get_B01_Normalised_Ring_Ratio(self):
         B01_Normalised_Ring_Ratio = []
         for ring_size, ha in tqdm(zip(self.ring_size, self.HA)):
-            Normalised_Ring_Size = ring_size/ha
+            Normalised_Ring_Size = ring_size / ha if ha > 0 else 0.0
             B01_Normalised_Ring_Ratio.append(Normalised_Ring_Size)
         return B01_Normalised_Ring_Ratio
     
@@ -125,9 +126,15 @@ class GroupB(MacrocycleCalculator):
         B04_Ring_Complexity_Carbon = []
         
         for mol in tqdm(self.mols):
+            if mol is None:
+                B04_Ring_Complexity_Carbon.append(0)
+                continue
             mol = Chem.AddHs(mol)
             #AllChem.EmbedMolecule(mol)
             rings = mol.GetRingInfo().AtomRings()
+            if not rings:
+                B04_Ring_Complexity_Carbon.append(0)
+                continue
             largest_ring = max(rings, key=len)
             ring_atoms_idx = set(largest_ring)
     
@@ -177,9 +184,15 @@ class GroupB(MacrocycleCalculator):
         B05_Ring_Complexity_Heteroatom = []
         
         for mol in tqdm(self.mols):
+            if mol is None:
+                B05_Ring_Complexity_Heteroatom.append(0)
+                continue
             mol = Chem.AddHs(mol)
             #AllChem.EmbedMolecule(mol)
             rings = mol.GetRingInfo().AtomRings()
+            if not rings:
+                B05_Ring_Complexity_Heteroatom.append(0)
+                continue
             largest_ring = max(rings, key=len)
             ring_atoms_idx = set(largest_ring)
             num_MC_carbons = 0
@@ -236,7 +249,7 @@ class GroupB(MacrocycleCalculator):
                 sub_amide_count = self._get_sub_amide_count_for_mol(mol)
                 overall_amide_count = free_amide_count + sub_amide_count
                 ring_size = self.ring_size[MRS]  
-                amide_ratio = overall_amide_count * 3 / ring_size
+                amide_ratio = (overall_amide_count * 3 / ring_size) if ring_size > 0 else 0.0
                 B06_Macrocycle_Amide_Ratio.append(amide_ratio)
             return B06_Macrocycle_Amide_Ratio
 
