@@ -163,46 +163,64 @@ with tab1:
 
                         with tempfile.TemporaryDirectory() as temp_dir:
                             output_dir = os.path.join(temp_dir, safe_dir_name)
-                            visualizer = MoleculeVisualizer(smiles_list)
                             img_size = (img_width, img_height)
+                            fig_errors = []
 
-                            if output_format == "PNG":
-                                visualizer.generate_png(
-                                    mol_ids=mol_ids,
-                                    output_dir=output_dir,
-                                    highlight_ring=highlight_ring,
-                                    img_size=img_size,
-                                    legend_font_size=legend_font_size,
-                                    color_atoms=color_atoms
-                                )
-                                file_extension = "png"
-                            elif output_format == "SVG":
-                                visualizer.generate_svg(
-                                    mol_ids=mol_ids,
-                                    output_dir=output_dir,
-                                    highlight_ring=highlight_ring,
-                                    img_size=img_size,
-                                    legend_font_size=legend_font_size,
-                                    color_atoms=color_atoms
-                                )
-                                file_extension = "svg"
-                            else:
-                                visualizer.generate_both(
-                                    mol_ids=mol_ids,
-                                    output_dir=output_dir,
-                                    highlight_ring=highlight_ring,
-                                    img_size=img_size,
-                                    legend_font_size=legend_font_size,
-                                    color_atoms=color_atoms
-                                )
-                                file_extension = None
+                            def _render_batch(batch_smiles, batch_ids):
+                                vis = MoleculeVisualizer(batch_smiles)
+                                if output_format == "PNG":
+                                    vis.generate_png(
+                                        mol_ids=batch_ids,
+                                        output_dir=output_dir,
+                                        highlight_ring=highlight_ring,
+                                        img_size=img_size,
+                                        legend_font_size=legend_font_size,
+                                        color_atoms=color_atoms
+                                    )
+                                elif output_format == "SVG":
+                                    vis.generate_svg(
+                                        mol_ids=batch_ids,
+                                        output_dir=output_dir,
+                                        highlight_ring=highlight_ring,
+                                        img_size=img_size,
+                                        legend_font_size=legend_font_size,
+                                        color_atoms=color_atoms
+                                    )
+                                else:
+                                    vis.generate_both(
+                                        mol_ids=batch_ids,
+                                        output_dir=output_dir,
+                                        highlight_ring=highlight_ring,
+                                        img_size=img_size,
+                                        legend_font_size=legend_font_size,
+                                        color_atoms=color_atoms
+                                    )
 
-                            if file_extension:
-                                created_files = [f for f in os.listdir(output_dir) if f.endswith(f'.{file_extension}')]
-                            else:
-                                created_files = [f for f in os.listdir(output_dir) if f.endswith('.png') or f.endswith('.svg')]
+                            file_extension = "png" if output_format == "PNG" else ("svg" if output_format == "SVG" else None)
 
-                            if created_files:
+                            effective_ids = mol_ids if mol_ids is not None else [f"Molecule_{i + 1}" for i in range(len(smiles_list))]
+                            try:
+                                _render_batch(smiles_list, effective_ids)
+                            except Exception:
+                                for row_idx, (smi, mid) in enumerate(zip(smiles_list, effective_ids)):
+                                    try:
+                                        _render_batch([smi], [mid])
+                                    except Exception as mol_err:
+                                        fig_errors.append({
+                                            "Row": row_idx + 1,
+                                            "ID": mid,
+                                            "SMILES": smi,
+                                            "Reason": str(mol_err),
+                                        })
+
+                            created_files = []
+                            if os.path.isdir(output_dir):
+                                if file_extension:
+                                    created_files = [f for f in os.listdir(output_dir) if f.endswith(f'.{file_extension}')]
+                                else:
+                                    created_files = [f for f in os.listdir(output_dir) if f.endswith('.png') or f.endswith('.svg')]
+
+                            if created_files or fig_errors:
                                 cache = {
                                     "output_format": output_format,
                                     "safe_dir_name": safe_dir_name,
@@ -210,39 +228,41 @@ with tab1:
                                     "img_height": img_height,
                                     "downloads": [],
                                     "examples": [],
+                                    "errors": fig_errors,
                                 }
-                                if output_format == "Both (PNG + SVG)":
-                                    png_files = [f for f in created_files if f.endswith('.png')]
-                                    svg_files = [f for f in created_files if f.endswith('.svg')]
-                                    if png_files:
-                                        cache["downloads"].append((
-                                            f"📦 Download PNG Images ({len(png_files)} files)",
-                                            create_zip_from_dir(output_dir, "png").getvalue(),
-                                            f"{safe_dir_name}_png.zip",
-                                        ))
-                                    if svg_files:
-                                        cache["downloads"].append((
-                                            f"📦 Download SVG Images ({len(svg_files)} files)",
-                                            create_zip_from_dir(output_dir, "svg").getvalue(),
-                                            f"{safe_dir_name}_svg.zip",
-                                        ))
-                                    example_files = png_files[:3]
-                                else:
-                                    cache["downloads"].append((
-                                        f"📦 Download {output_format} Images as ZIP ({len(created_files)} files)",
-                                        create_zip_from_dir(output_dir, file_extension).getvalue(),
-                                        f"{safe_dir_name}.zip",
-                                    ))
-                                    example_files = [f for f in created_files if f.endswith(f'.{file_extension}')][:3]
-
-                                for fname in example_files:
-                                    fpath = os.path.join(output_dir, fname)
-                                    if fname.endswith('.png'):
-                                        with open(fpath, 'rb') as f:
-                                            cache["examples"].append(("png", fname, f.read()))
+                                if created_files:
+                                    if output_format == "Both (PNG + SVG)":
+                                        png_files = [f for f in created_files if f.endswith('.png')]
+                                        svg_files = [f for f in created_files if f.endswith('.svg')]
+                                        if png_files:
+                                            cache["downloads"].append((
+                                                f"📦 Download PNG Images ({len(png_files)} files)",
+                                                create_zip_from_dir(output_dir, "png").getvalue(),
+                                                f"{safe_dir_name}_png.zip",
+                                            ))
+                                        if svg_files:
+                                            cache["downloads"].append((
+                                                f"📦 Download SVG Images ({len(svg_files)} files)",
+                                                create_zip_from_dir(output_dir, "svg").getvalue(),
+                                                f"{safe_dir_name}_svg.zip",
+                                            ))
+                                        example_files = png_files[:3]
                                     else:
-                                        with open(fpath, 'r', encoding='utf-8') as f:
-                                            cache["examples"].append(("svg", fname, f.read()))
+                                        cache["downloads"].append((
+                                            f"📦 Download {output_format} Images as ZIP ({len(created_files)} files)",
+                                            create_zip_from_dir(output_dir, file_extension).getvalue(),
+                                            f"{safe_dir_name}.zip",
+                                        ))
+                                        example_files = [f for f in created_files if f.endswith(f'.{file_extension}')][:3]
+
+                                    for fname in example_files:
+                                        fpath = os.path.join(output_dir, fname)
+                                        if fname.endswith('.png'):
+                                            with open(fpath, 'rb') as f:
+                                                cache["examples"].append(("png", fname, f.read()))
+                                        else:
+                                            with open(fpath, 'r', encoding='utf-8') as f:
+                                                cache["examples"].append(("svg", fname, f.read()))
 
                                 st.session_state["fig_zip_cache"] = cache
                             else:
@@ -254,19 +274,38 @@ with tab1:
 
             if "fig_zip_cache" in st.session_state:
                 cache = st.session_state["fig_zip_cache"]
-                st.success(f"✅ Successfully created {cache['created_count']} image(s)!")
-                st.markdown("---")
-                st.subheader("📥 Download Images")
-
-                dl_cols = st.columns(len(cache["downloads"])) if len(cache["downloads"]) > 1 else [st.container()]
-                for col, (label, data_bytes, zip_name) in zip(dl_cols, cache["downloads"]):
-                    with col:
+                fig_errors = cache.get("errors", [])
+                if fig_errors:
+                    st.warning(
+                        f"⚠️ Skipped {len(fig_errors)} molecule(s) due to rendering errors. "
+                        f"Successfully created {cache['created_count']} image(s)."
+                    )
+                    errors_df = pd.DataFrame(fig_errors)
+                    with st.expander(f"📋 View Skipped Molecules Report ({len(fig_errors)} error(s))", expanded=True):
+                        st.dataframe(errors_df)
                         st.download_button(
-                            label=label,
-                            data=data_bytes,
-                            file_name=zip_name,
-                            mime="application/zip",
+                            label="📥 Download Skipped Molecules Report (CSV)",
+                            data=errors_df.to_csv(index=False),
+                            file_name="figure_creator_skipped_report.csv",
+                            mime="text/csv",
+                            key="download_fig_error_report",
                         )
+                else:
+                    st.success(f"✅ Successfully created {cache['created_count']} image(s)!")
+
+                if cache["downloads"]:
+                    st.markdown("---")
+                    st.subheader("📥 Download Images")
+
+                    dl_cols = st.columns(len(cache["downloads"])) if len(cache["downloads"]) > 1 else [st.container()]
+                    for col, (label, data_bytes, zip_name) in zip(dl_cols, cache["downloads"]):
+                        with col:
+                            st.download_button(
+                                label=label,
+                                data=data_bytes,
+                                file_name=zip_name,
+                                mime="application/zip",
+                            )
 
                 if cache["examples"]:
                     st.markdown("---")

@@ -58,6 +58,9 @@ class MoleculeVisualizer(MacrocycleCalculator):
       - "classic": the original RDKit look (coloured heteroatoms, red highlight).
     """
 
+    def __init__(self, list_of_smiles):
+        self.smiles = list_of_smiles
+
     # ------------------------------------------------------------------ helpers
     def _standardise(self, smiles):
         """Standardize a SMILES string"""
