@@ -34,10 +34,30 @@ st.markdown("""
 # Add file uploader to the main page
 st.header("Data Upload")
 
+MAX_FILE_SIZE_MB = 5
+MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
+
+# Display 5MB limit in the uploader UI while keeping server maxUploadSize=20
+# so files between 5MB and 20MB reach Python and trigger our custom script-redirect error.
+st.markdown(
+    f"""
+    <style>
+    [data-testid="stFileUploader"] section small {{
+        font-size: 0 !important;
+    }}
+    [data-testid="stFileUploader"] section small::after {{
+        content: "Limit {MAX_FILE_SIZE_MB}MB per file • CSV";
+        font-size: 0.875rem !important;
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 uploaded_file = st.file_uploader("Upload CSV file with 'ID' and 'SMILES' columns, ⏬ download [test file](https://github.com/MedChemBeyond/MacrocycleWizard_ST/blob/main/Test_small.csv) as template.", type=["csv"], key="file_uploader")
 st.markdown("""
             ⚠️We suggest refreshing the page if you want to upload a new file.\n
-            ⚠️If your dataset is large (>10,000 rows), please try to split it into smaller files to ensure smooth processing or use the [python package](https://github.com/MedChemBeyond/MacrocycleWizard) instead.
+            ⚠️Maximum CSV file size is **5 MB**. If your file exceeds 5 MB (or >10,000 rows), please split it into smaller files or use the [MacrocycleWizard script](https://github.com/MedChemBeyond/MacrocycleWizard) instead.
             """)
 
 # Clear session state data when file is newly uploaded
@@ -46,12 +66,19 @@ if uploaded_file is not None and ('previous_file' not in st.session_state or st.
     st.session_state['previous_file'] = uploaded_file.name
     
     # Clear any previous results when a new file is uploaded
-    for key in ['scaffold_results', 'combined_results', 'onion_results', 'onion_combined_results', 'onion_errors', 'calculation_results', 'calculated_groups', 'calculation_errors', 'fig_zip_cache', 'data']:
+    for key in ['scaffold_results', 'combined_results', 'onion_results', 'onion_combined_results', 'onion_errors', 'calculation_results', 'calculated_groups', 'calculation_errors', 'fig_zip_cache', 'data', 'uploaded_file']:
         if key in st.session_state:
             del st.session_state[key]
 
 # Display upload results below the uploader
-if uploaded_file is not None:
+if uploaded_file is not None and uploaded_file.size > MAX_FILE_SIZE_BYTES:
+    file_size_mb = uploaded_file.size / (1024 * 1024)
+    st.error(
+        f"❌ File too large: `{uploaded_file.name}` is **{file_size_mb:.2f} MB**, which exceeds the **{MAX_FILE_SIZE_MB} MB** upload limit.\n\n"
+        "To prevent server overload, please use the local Python script for large datasets:\n"
+        "👉 [https://github.com/MedChemBeyond/MacrocycleWizard](https://github.com/MedChemBeyond/MacrocycleWizard)"
+    )
+elif uploaded_file is not None:
     try:
         # Read the CSV file
         df = pd.read_csv(uploaded_file)
