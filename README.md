@@ -10,7 +10,7 @@ Author: Qiushi Feng (冯秋实), [MedChem Beyond Lab](https://www.cassmedchem.un
 - **🧅 Macrocycle Onion**: Hierarchically decompose macrocyclic compounds into structural layers (Ring, Peripheral, Substituent, and Alpha Layers in both SMILES and SMARTS formats) for scaffold analysis and analogue retrieval.
 - **🎨 Figure Creator**: Batch-generate publication-quality PNG or SVG 2D depictions (with optional macrocycle ring highlighting) and visualize single-molecule Macrocycle Onion layers interactively.
 
-🌐 **Online Web Server**: [https://www.cassmedchem.unito.it/macrocyclewizard](https://www.cassmedchem.unito.it/macrocyclewizard)  
+🌐 **Online Web Server**: [https://macrocyclewizard.streamlit.app](https://macrocyclewizard.streamlit.app)  
 📦 **Python Package (for large-scale / automated pipelines)**: [MedChemBeyond/MacrocycleWizard](https://github.com/MedChemBeyond/MacrocycleWizard)
 
 ## Interface Overview
