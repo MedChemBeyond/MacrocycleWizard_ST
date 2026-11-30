@@ -1,0 +1,11 @@
+.git
+.gitignore
+.devcontainer
+.DS_Store
+__pycache__
+*.py[cod]
+*$py.class
+venv
+mcw_st_env
+.venv
+README.md
