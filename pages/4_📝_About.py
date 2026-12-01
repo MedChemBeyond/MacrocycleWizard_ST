@@ -18,6 +18,7 @@ else:
     root_dir = Path(__file__).parent
 
 # List of figure paths
+logo_path = root_dir / "figures" / "logo.png"
 mold_path = root_dir / "figures" / "MolD_classification.png"
 medchem_path = root_dir / "figures" / "MedChemBeyond.png"
 mc4dd_path = root_dir / "figures" / "mc4dd.jpg"
@@ -233,16 +234,20 @@ def _merge_markdown_tables(markdown_text):
 
 st.markdown(MERGED_TABLE_STYLES, unsafe_allow_html=True)
 
+if logo_path.exists():
+    st.image(str(logo_path), width=360)
 
 st.markdown("""
 ## Introduction 
-This **open-source** and **free** python based webserver allows users to calculate MolD for macrocyclic compounds (MC) in different aspects. 
-This webserver is aimed at helping users to identify and classify different kinds of macrocycle compounds. It can also help for machine learning model data preparation for MC properties. 
+**Macrocycle Wizard** ([https://mcwizard.streamlit.app](https://mcwizard.streamlit.app)) is a **free and open-source** Python-based web server and toolkit dedicated to macrocyclic compounds (MCs) for medicinal chemistry and cheminformatics applications. It helps users characterize, classify, and visualize macrocyclic compounds, as well as prepare molecular descriptor datasets for machine learning models of MC properties. For large-scale or automated pipelines, the standalone Python package is also available on GitHub at [MedChemBeyond/MacrocycleWizard](https://github.com/MedChemBeyond/MacrocycleWizard).
 
-In order to describe a MC as comprehensively as possible, we propose **151** MolDs. 
-The **151** MolDs include basic descriptors (Group A, 1 group), macrocycle specific descriptors (Group B-G, 6 groups) and general descriptors (Group H-K, 4 groups). 
-Most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f), [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), 
-[Ertl et al., 2020](https://pubs.acs.org/doi/10.1021/acs.jmedchem.0c00754), [Ertl et al., 2025](https://www.sciencedirect.com/science/article/pii/S0223523425009432) and [Ertl et al., 2021](https://chemrxiv.org/engage/chemrxiv/article-details/60c7558aee301c5479c7b1be).
+In order to describe a MC as comprehensively as possible, we propose **151** 2D MolDs organized into **3 categories** and **11 groups (A–K)**:
+- **Basic Descriptors** (Group A, 8 MolDs)
+- **Macrocycle-Specific Descriptors** (Groups B–G, 62 MolDs)
+- **General Descriptors** (Groups H–K, 81 MolDs)
+
+Most of them are inspired by [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f), [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), 
+[Ertl et al., 2020](https://pubs.acs.org/doi/10.1021/acs.jmedchem.0c00754), [Ertl et al., 2025](https://www.sciencedirect.com/science/article/pii/S0223523425009432), and [Ertl et al., 2021](https://chemrxiv.org/engage/chemrxiv/article-details/60c7558aee301c5479c7b1be).
 
 The **151** MolDs are divided into **11** groups:
 

@@ -32,5 +32,5 @@ jobs:
       - name: Wake up / keep Streamlit app alive
         env:
           # Override via GitHub repo variable STREAMLIT_APP_URL if the app URL changes
-          STREAMLIT_APP_URL: ${{ vars.STREAMLIT_APP_URL || 'https://macrocyclewizard.streamlit.app' }}
+          STREAMLIT_APP_URL: ${{ vars.STREAMLIT_APP_URL || 'https://mcwizard.streamlit.app' }}
         run: python .github/scripts/keep_alive.py
