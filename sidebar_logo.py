@@ -10,40 +10,29 @@ def _load_logo_base64() -> str:
 
 
 def render_sidebar_logo() -> None:
-    """Display the Macrocycle Wizard logo pinned to the bottom of the left sidebar."""
+    """Display the Macrocycle Wizard logo at the top of the left sidebar without a collapsible divider."""
     if not LOGO_PATH.exists():
         return
 
     logo_b64 = _load_logo_base64()
-    st.sidebar.markdown(
+    st.markdown(
         f"""
         <style>
-        section[data-testid="stSidebar"] > div:first-child {{
-            display: flex;
-            flex-direction: column;
-            height: 100%;
+        [data-testid="stSidebarNav"] {{
+            background-image: url("data:image/png;base64,{logo_b64}");
+            background-repeat: no-repeat;
+            background-position: center 42px;
+            background-size: 210px auto;
+            padding-top: 160px;
         }}
-        section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
-        section[data-testid="stSidebar"] > div:first-child > div:last-child {{
-            margin-top: auto;
-            padding-top: 1rem;
-            padding-bottom: 1.5rem;
+        [data-testid="stSidebarNav"] > ul {{
+            max-height: none !important;
+            padding-top: 0 !important;
         }}
-        .mcw-sidebar-logo {{
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 0 0.5rem;
-        }}
-        .mcw-sidebar-logo img {{
-            width: 100%;
-            max-width: 240px;
-            height: auto;
+        [data-testid="stSidebarNavSeparator"] {{
+            display: none !important;
         }}
         </style>
-        <div class="mcw-sidebar-logo">
-            <img src="data:image/png;base64,{logo_b64}" alt="Macrocycle Wizard Logo">
-        </div>
         """,
         unsafe_allow_html=True,
     )
