@@ -4,7 +4,9 @@ from pathlib import Path
 import pandas as pd
 import re
 from html import escape
+from sidebar_logo import render_sidebar_logo
 st.set_page_config(page_title='About', page_icon='📝', layout="wide", initial_sidebar_state="auto", menu_items=None)
+render_sidebar_logo()
 st.title('📝 About')
 
 #st.markdown("""
@@ -18,7 +20,6 @@ else:
     root_dir = Path(__file__).parent
 
 # List of figure paths
-logo_path = root_dir / "figures" / "logo.png"
 mold_path = root_dir / "figures" / "MolD_classification.png"
 medchem_path = root_dir / "figures" / "MedChemBeyond.png"
 mc4dd_path = root_dir / "figures" / "mc4dd.jpg"
@@ -233,9 +234,6 @@ def _merge_markdown_tables(markdown_text):
 
 
 st.markdown(MERGED_TABLE_STYLES, unsafe_allow_html=True)
-
-if logo_path.exists():
-    st.image(str(logo_path), width=360)
 
 st.markdown("""
 ## Introduction 

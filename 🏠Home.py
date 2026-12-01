@@ -1,9 +1,9 @@
 import streamlit as st
-from pathlib import Path
 import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import AllChem
 import warnings
+from sidebar_logo import render_sidebar_logo
 warnings.filterwarnings("ignore")
 
 def _get_macrocycle_ring_size(mol):
@@ -17,13 +17,10 @@ def _get_macrocycle_ring_size(mol):
 
 # Define the layout of the app
 st.set_page_config(page_title='Macrocycle Wizard', page_icon="🧙", layout="wide", initial_sidebar_state="auto", menu_items=None)
+render_sidebar_logo()
 
 # App introduction
-logo_path = Path(__file__).parent / "figures" / "logo.png"
-if logo_path.exists():
-    st.image(str(logo_path), width=380)
-else:
-    st.title('🧙 Macrocycle Wizard')
+st.title('🧙 Macrocycle Wizard')
 
 st.subheader('👏Welcome to the Macrocycle Wizard!')
 

@@ -8,6 +8,7 @@ import io
 import streamlit.components.v1 as components
 from MacrocycleWizard.CreateFig.FigGenerator import MoleculeVisualizer
 from MacrocycleWizard.Onion.Onion import OnionAnalyzer
+from sidebar_logo import render_sidebar_logo
 
 # Page setup
 st.set_page_config(
@@ -17,6 +18,7 @@ st.set_page_config(
     initial_sidebar_state="auto", 
     menu_items=None
 )
+render_sidebar_logo()
 st.title("🎨 Figure Creator")
 
 # Function to create a zip file of images (PNG or SVG)

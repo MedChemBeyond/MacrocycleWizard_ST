@@ -20,8 +20,10 @@ from MacrocycleWizard.MolD.general.GroupH import GroupH
 from MacrocycleWizard.MolD.general.GroupI import GroupI
 from MacrocycleWizard.MolD.general.GroupJ import GroupJ
 from MacrocycleWizard.MolD.general.GroupK import GroupK
+from sidebar_logo import render_sidebar_logo
 
 st.set_page_config(page_title='MolD Calculator', page_icon='🧮', layout="wide", initial_sidebar_state="auto", menu_items=None)
+render_sidebar_logo()
 
 st.title("🧮 MolD Calculator")
 st.info("""

@@ -1,6 +1,8 @@
 import streamlit as st
+from sidebar_logo import render_sidebar_logo
 
 st.set_page_config(page_title='Contact', page_icon='📞', layout="wide", initial_sidebar_state="auto", menu_items=None)
+render_sidebar_logo()
 st.title('📞Contact')
 # Center aligned container
 col1, col2, col3 = st.columns([1, 8, 1])
