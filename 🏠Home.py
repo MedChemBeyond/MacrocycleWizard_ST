@@ -36,11 +36,12 @@ st.markdown("""
 # Add file uploader to the main page
 st.header("Data Upload")
 
-MAX_FILE_SIZE_MB = 5
+MAX_FILE_SIZE_MB = 1
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
+MAX_ROWS = 1000
 
-# Display 5MB limit in the uploader UI while keeping server maxUploadSize=20
-# so files between 5MB and 20MB reach Python and trigger our custom script-redirect error.
+# Display 1MB limit in the uploader UI while keeping server maxUploadSize=20
+# so files between 1MB and 20MB reach Python and trigger our custom script-redirect error.
 st.markdown(
     f"""
     <style>
@@ -57,10 +58,12 @@ st.markdown(
 )
 
 uploaded_file = st.file_uploader("Upload CSV file with 'ID' and 'SMILES' columns, ⏬ download [test file](https://github.com/MedChemBeyond/MacrocycleWizard_ST/blob/main/Test_small.csv) as template.", type=["csv"], key="file_uploader")
-st.markdown("""
-            ⚠️We suggest refreshing the page if you want to upload a new file.\n
-            ⚠️Maximum CSV file size is **5 MB**. If your file exceeds 5 MB (or >10,000 rows), please split it into smaller files or use the [MacrocycleWizard script](https://github.com/MedChemBeyond/MacrocycleWizard) instead.
-            """)
+st.info(
+    f"💡 **Usage Tips:**\n"
+    f"- We recommend refreshing the page before uploading a new file.\n"
+    f"- To keep the web server fast and responsive for all users, please kindly keep each submission within **{MAX_ROWS:,} entries** and **{MAX_FILE_SIZE_MB} MB**.\n"
+    f"- For batch or large-scale calculations, we warmly recommend running our local [MacrocycleWizard script](https://github.com/MedChemBeyond/MacrocycleWizard) on your own machine."
+)
 
 # Clear session state data when file is newly uploaded
 if uploaded_file is not None and ('previous_file' not in st.session_state or st.session_state['previous_file'] != uploaded_file.name):
@@ -75,9 +78,10 @@ if uploaded_file is not None and ('previous_file' not in st.session_state or st.
 # Display upload results below the uploader
 if uploaded_file is not None and uploaded_file.size > MAX_FILE_SIZE_BYTES:
     file_size_mb = uploaded_file.size / (1024 * 1024)
-    st.error(
-        f"❌ File too large: `{uploaded_file.name}` is **{file_size_mb:.2f} MB**, which exceeds the **{MAX_FILE_SIZE_MB} MB** upload limit.\n\n"
-        "To prevent server overload, please use the local Python script for large datasets:\n"
+    st.warning(
+        f"⚠️ `{uploaded_file.name}` is **{file_size_mb:.2f} MB**, which exceeds the web server's **{MAX_FILE_SIZE_MB} MB** single-file limit.\n\n"
+        f"To ensure a smooth experience for all users, please kindly split your file into smaller batches (up to {MAX_ROWS:,} entries and {MAX_FILE_SIZE_MB} MB each), "
+        "or run our local Python script for batch calculations:\n"
         "👉 [https://github.com/MedChemBeyond/MacrocycleWizard](https://github.com/MedChemBeyond/MacrocycleWizard)"
     )
 elif uploaded_file is not None:
@@ -91,7 +95,7 @@ elif uploaded_file is not None:
         non_macrocycles = []
         invalid_smiles = []
         
-        # Check 1: Verify required columns exist
+        # Check 1: Verify required columns exist and row count is within web server limit
         required_columns = ['ID', 'SMILES']
         missing_columns = [col for col in required_columns if col not in df.columns]
         
@@ -101,6 +105,14 @@ elif uploaded_file is not None:
         elif df.empty:
             validation_passed = False
             error_messages.append("❌ The uploaded CSV file contains no rows.")
+        elif len(df) > MAX_ROWS:
+            st.warning(
+                f"⚠️ Your file contains **{len(df):,} entries**, which exceeds the web server's single-submission limit of **{MAX_ROWS:,} entries**.\n\n"
+                f"To keep the server responsive for everyone, please kindly submit up to **{MAX_ROWS:,} entries** at a time, "
+                "or run our local Python script for fast batch calculations:\n"
+                "👉 [https://github.com/MedChemBeyond/MacrocycleWizard](https://github.com/MedChemBeyond/MacrocycleWizard)"
+            )
+            st.stop()
         
         if validation_passed:
             # Check 2: Verify all molecules are macrocycles (ring_size >= 12)
